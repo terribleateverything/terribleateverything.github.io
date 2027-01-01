@@ -30,7 +30,9 @@ Always use the `tae_` prefix and wrap reads/writes in `try/catch`:
 5. Subscribe to live theme/FX changes via `window.TAE.onChange(({ theme, fx }) => { ... })` when needed.
 6. Update the tool's entry in `/shared/projects-data.js` (`status: "live"`, `href: "/projects/<slug>/"`).
 
-## Future Converter Isolation (`/projects/converter/`)
-- Upstream: `p2r3/convert` (**GPL-2.0-or-later**) — keep full credit and license notice visible.
-- Theme overlay should import **only** `/shared/tokens.css` and `/shared/theme-boot.js` (do not pull `base.css` or `components.css` into the converter app bundle if they conflict with upstream CSS).
-- **`coi.js` MUST stay scoped strictly to `/projects/converter/`** — never register its service worker at `/`.
+## Converter Isolation (`/projects/converter/`)
+- Upstream: `p2r3/convert` ([convert.to.it](https://convert.to.it), PortalRunner & contributors, **GPL-2.0-or-later**) — never vendor upstream source or `dist/` into this repo.
+- Built automatically by `.github/workflows/deploy-pages.yml` using `CONVERT_REF` (default `"master"`), Vite `base: "/projects/converter/"`, and `bun run cache:build`.
+- Overlay files live in `/converter-overlay/overlay.css` and `/converter-overlay/overlay.js` (external CSP-safe files only; no inline scripts, no external CDN fonts/requests).
+- Use `data-tae-theme` / `data-tae-fx` on `<html>` inside the overlay so upstream's `ThemeStore.ts` (`data-theme`) never clobbers the 4 site presets.
+- **`mini-coi.js` (and any `coi.js`) MUST stay scoped strictly to `/projects/converter/`** — never copy or register it at `/` or `/projects/`.

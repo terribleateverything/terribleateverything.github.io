@@ -27,8 +27,8 @@ Each tool lives in its own self-contained subfolder under `/projects/<slug>/` us
 7. `/projects/timezones/` — Timezones (**Live**)
 8. `/projects/color-lab/` — Color Lab (**Live**)
 
-### Phase 3 — File Converter Integration (Reserved)
-- `/projects/converter/` is reserved for a GitHub Actions workflow that auto-syncs and builds [`p2r3/convert`](https://github.com/p2r3/convert) (**GPL-2.0-or-later**).
-- Must include clear upstream attribution and license link.
-- Must apply theme styling via a lightweight overlay importing only `/shared/tokens.css` and `/shared/theme-boot.js` (avoiding global layout/nav CSS collisions).
-- **Critical**: Keep `coi.js` (Cross-Origin Isolation service worker) strictly scoped to `/projects/converter/` so it never intercepts or breaks other routes on the domain.
+### Phase 4 — File Converter Integration (**Configured**)
+- `/projects/converter/` is built automatically by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) from [`p2r3/convert`](https://github.com/p2r3/convert) (**GPL-2.0-or-later**, PortalRunner & contributors).
+- No upstream source/WASM is vendored into this repo; `/projects/converter/index.html` acts as a local fallback page and is replaced during deployment.
+- `/converter-overlay/overlay.css` and `/converter-overlay/overlay.js` provide CSP-safe theme syncing (`data-tae-theme`/`data-tae-fx`), compact Hub/Projects nav, and GPL-2.0-or-later attribution (`./LICENSE`).
+- **Critical**: Upstream's `mini-coi.js` service worker stays strictly scoped to `/projects/converter/` (enforced by the workflow sanity check).

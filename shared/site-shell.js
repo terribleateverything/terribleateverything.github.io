@@ -120,7 +120,7 @@
     var creditHtml = "";
     if (project.creditText) {
       if (project.creditUrl) {
-        creditHtml = '<p class="project-card__meta">Reserved for <a href="' + escapeHtml(project.creditUrl) + '" target="_blank" rel="noopener noreferrer">p2r3/convert</a> (GPL-2.0-or-later) with isolated <code>coi.js</code>.</p>';
+        creditHtml = '<p class="project-card__meta">Powered by <a href="' + escapeHtml(project.creditUrl) + '" target="_blank" rel="noopener noreferrer">p2r3/convert</a> (<a href="https://convert.to.it" target="_blank" rel="noopener noreferrer">convert.to.it</a>) &middot; PortalRunner &amp; contributors, GPL-2.0-or-later.</p>';
       } else {
         creditHtml = '<p class="project-card__meta">' + escapeHtml(project.creditText) + '</p>';
       }

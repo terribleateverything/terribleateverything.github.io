@@ -37,12 +37,12 @@
       slug: "converter",
       name: "File Converter",
       category: "Media & Files",
-      status: "reserved",
+      status: "live",
       featured: true,
       href: "/projects/converter/",
-      description: "Local-first browser file conversion reserved for a later GitHub Actions auto-sync build.",
+      description: "On-device browser file conversion built automatically from p2r3/convert (convert.to.it) with isolated cross-origin headers.",
       tags: ["files", "wasm", "offline"],
-      creditText: "Reserved for p2r3/convert (GPL-2.0-or-later) with isolated coi.js.",
+      creditText: "Powered by p2r3/convert (PortalRunner & contributors, GPL-2.0-or-later).",
       creditUrl: "https://github.com/p2r3/convert"
     },
     {

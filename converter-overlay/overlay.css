@@ -1,0 +1,428 @@
+/* ==========================================================================
+   terribleateverything.github.io — Converter Theme & Navigation Overlay
+   Matches real selectors & CSS custom properties from p2r3/convert:
+   - style.css (:root / :root[data-theme="dark"] --bg-page, --bg-card, --primary, etc.)
+   - Upload page (.upload-page, .upload-card, .upload-dropzone)
+   - Conversion page (.conversion-body, .conversion-main, .conversion-action-bar)
+   - Buttons (.styled-button, .primary, .compact, .icon)
+   - Footer (footer, .footer-item)
+   Uses data-tae-theme / data-tae-fx so upstream's ThemeStore.ts (which writes
+   data-theme="dark"|"light") never clobbers our 4 site presets.
+   Zero external URLs / fonts so upstream's strict CSP stays 100% intact.
+   ========================================================================== */
+
+:root,
+:root[data-tae-theme="nebula"] {
+  --tae-bg-base: #0c0918;
+  --tae-nebula-a: rgba(139, 92, 246, 0.28);
+  --tae-nebula-b: rgba(192, 132, 252, 0.16);
+  --tae-nebula-c: rgba(56, 189, 248, 0.12);
+  --tae-surface: rgba(24, 18, 46, 0.72);
+  --tae-surface-strong: rgba(28, 21, 54, 0.90);
+  --tae-surface-alt: rgba(20, 15, 39, 0.62);
+  --tae-surface-hover: rgba(36, 28, 68, 0.84);
+  --tae-nav-bg: rgba(14, 10, 29, 0.82);
+  --tae-border: rgba(196, 181, 253, 0.16);
+  --tae-border-strong: rgba(196, 181, 253, 0.32);
+  --tae-text-primary: #f5f2ff;
+  --tae-text-secondary: #c5bede;
+  --tae-text-muted: #948bb8;
+  --tae-accent: #a78bfa;
+  --tae-accent-hover: #c4b5fd;
+  --tae-accent-soft: rgba(167, 139, 250, 0.16);
+  --tae-accent-contrast: #120c24;
+  --tae-danger: #f87171;
+  --tae-success: #4ade80;
+  --tae-warning: #fbbf24;
+  --tae-shadow: 0 12px 36px rgba(4, 2, 12, 0.48);
+
+  /* Override upstream p2r3/convert CSS tokens */
+  --primary: var(--tae-accent);
+  --primary-transparent: rgba(167, 139, 250, 0.28);
+  --selection-color: rgba(167, 139, 250, 0.22);
+  --danger: var(--tae-danger);
+  --danger-transparent: rgba(248, 113, 113, 0.14);
+  --success: var(--tae-success);
+  --success-transparent: rgba(74, 222, 128, 0.20);
+  --warning: var(--tae-warning);
+  --log-plugin: #c084fc;
+
+  --bg-page: var(--tae-bg-base);
+  --bg-card: var(--tae-surface);
+  --bg-card-alt: var(--tae-surface-alt);
+  --bg-card-alt-hover: var(--tae-surface-hover);
+  --bg-section: var(--tae-surface-alt);
+  --bg-input: var(--tae-surface-alt);
+  --bg-light: rgba(196, 181, 253, 0.14);
+  --bg-overlay: rgba(8, 5, 18, 0.72);
+
+  --text-on-primary: var(--tae-accent-contrast);
+  --text-primary: var(--tae-text-primary);
+  --text-secondary: var(--tae-text-secondary);
+  --text-tertiary: var(--tae-text-muted);
+  --text-muted: var(--tae-text-muted);
+
+  --border-primary: var(--tae-border);
+  --border-secondary: var(--tae-border-strong);
+  --btn-border: var(--tae-border);
+}
+
+:root[data-tae-theme="daylight"] {
+  --tae-bg-base: #f6f3fc;
+  --tae-nebula-a: rgba(139, 92, 246, 0.16);
+  --tae-nebula-b: rgba(236, 72, 153, 0.09);
+  --tae-nebula-c: rgba(56, 189, 248, 0.11);
+  --tae-surface: rgba(255, 255, 255, 0.86);
+  --tae-surface-strong: rgba(255, 255, 255, 0.96);
+  --tae-surface-alt: rgba(242, 237, 252, 0.74);
+  --tae-surface-hover: rgba(235, 227, 250, 0.90);
+  --tae-nav-bg: rgba(248, 246, 253, 0.88);
+  --tae-border: rgba(76, 29, 149, 0.14);
+  --tae-border-strong: rgba(76, 29, 149, 0.30);
+  --tae-text-primary: #1a1430;
+  --tae-text-secondary: #4a4168;
+  --tae-text-muted: #6c628b;
+  --tae-accent: #6d28d9;
+  --tae-accent-hover: #5b21b6;
+  --tae-accent-soft: rgba(109, 40, 217, 0.10);
+  --tae-accent-contrast: #ffffff;
+  --tae-danger: #b91c1c;
+  --tae-success: #15803d;
+  --tae-warning: #92400e;
+  --tae-shadow: 0 10px 30px rgba(46, 16, 101, 0.10);
+
+  --primary-transparent: rgba(109, 40, 217, 0.22);
+  --selection-color: rgba(109, 40, 217, 0.14);
+  --bg-light: rgba(76, 29, 149, 0.10);
+  --bg-overlay: rgba(26, 20, 48, 0.40);
+  --log-plugin: #7c3aed;
+}
+
+:root[data-tae-theme="midnight"] {
+  --tae-bg-base: #04070e;
+  --tae-nebula-a: rgba(56, 189, 248, 0.17);
+  --tae-nebula-b: rgba(99, 102, 241, 0.15);
+  --tae-nebula-c: rgba(20, 184, 166, 0.11);
+  --tae-surface: rgba(11, 18, 32, 0.80);
+  --tae-surface-strong: rgba(14, 22, 39, 0.94);
+  --tae-surface-alt: rgba(9, 14, 26, 0.68);
+  --tae-surface-hover: rgba(18, 28, 49, 0.88);
+  --tae-nav-bg: rgba(5, 9, 18, 0.86);
+  --tae-border: rgba(148, 197, 255, 0.14);
+  --tae-border-strong: rgba(125, 211, 252, 0.30);
+  --tae-text-primary: #eef6ff;
+  --tae-text-secondary: #aec3dc;
+  --tae-text-muted: #7890ad;
+  --tae-accent: #38bdf8;
+  --tae-accent-hover: #7dd3fc;
+  --tae-accent-soft: rgba(56, 189, 248, 0.14);
+  --tae-accent-contrast: #031521;
+  --tae-danger: #f87171;
+  --tae-success: #4ade80;
+  --tae-warning: #fbbf24;
+  --tae-shadow: 0 12px 36px rgba(0, 0, 0, 0.58);
+
+  --primary-transparent: rgba(56, 189, 248, 0.24);
+  --selection-color: rgba(56, 189, 248, 0.18);
+  --bg-light: rgba(148, 197, 255, 0.12);
+  --bg-overlay: rgba(2, 5, 12, 0.78);
+  --log-plugin: #818cf8;
+}
+
+:root[data-tae-theme="ember"] {
+  --tae-bg-base: #130b0f;
+  --tae-nebula-a: rgba(251, 146, 60, 0.19);
+  --tae-nebula-b: rgba(244, 63, 94, 0.16);
+  --tae-nebula-c: rgba(168, 85, 247, 0.12);
+  --tae-surface: rgba(34, 20, 27, 0.76);
+  --tae-surface-strong: rgba(41, 24, 33, 0.92);
+  --tae-surface-alt: rgba(27, 16, 22, 0.64);
+  --tae-surface-hover: rgba(48, 28, 39, 0.86);
+  --tae-nav-bg: rgba(19, 11, 15, 0.84);
+  --tae-border: rgba(253, 186, 116, 0.16);
+  --tae-border-strong: rgba(253, 186, 116, 0.34);
+  --tae-text-primary: #fff4ed;
+  --tae-text-secondary: #e2c2b6;
+  --tae-text-muted: #ac897f;
+  --tae-accent: #fb923c;
+  --tae-accent-hover: #fdba74;
+  --tae-accent-soft: rgba(251, 146, 60, 0.16);
+  --tae-accent-contrast: #1e0d05;
+  --tae-danger: #fb7185;
+  --tae-success: #4ade80;
+  --tae-warning: #fbbf24;
+  --tae-shadow: 0 12px 36px rgba(8, 2, 5, 0.50);
+
+  --primary-transparent: rgba(251, 146, 60, 0.24);
+  --selection-color: rgba(251, 146, 60, 0.18);
+  --bg-light: rgba(253, 186, 116, 0.13);
+  --bg-overlay: rgba(12, 4, 8, 0.74);
+  --log-plugin: #f472b6;
+}
+
+/* ---------- Page Frame & Subtle Galaxy Backdrop ---------- */
+
+html,
+body {
+  background-color: var(--tae-bg-base);
+  color: var(--tae-text-primary);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background-image:
+    radial-gradient(48% 42% at 18% 20%, var(--tae-nebula-a) 0%, transparent 72%),
+    radial-gradient(42% 40% at 84% 16%, var(--tae-nebula-b) 0%, transparent 72%),
+    radial-gradient(52% 46% at 54% 88%, var(--tae-nebula-c) 0%, transparent 75%);
+  background-attachment: fixed;
+}
+
+:root[data-tae-fx="off"] body {
+  background-image: none;
+}
+
+#app {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Keep upstream full-height views fitting cleanly between overlay nav & credit bar */
+.upload-page {
+  min-height: 100%;
+  flex: 1 1 auto;
+  background-color: transparent;
+}
+
+.conversion-body {
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  background-color: transparent;
+}
+
+/* Glass styling on key upstream surfaces */
+.upload-card {
+  border-radius: 20px;
+  border-color: var(--tae-border);
+  background-color: var(--tae-surface);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--tae-shadow);
+}
+
+.upload-dropzone {
+  border-color: var(--tae-border-strong);
+  background-color: var(--tae-surface-alt);
+}
+
+.upload-dropzone:hover {
+  border-color: var(--tae-accent);
+  background-color: var(--tae-surface-hover);
+}
+
+.conversion-action-bar {
+  background: var(--tae-surface-strong);
+  border-top-color: var(--tae-border);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.styled-button {
+  border-color: var(--tae-border);
+  background: var(--tae-surface-alt);
+  color: var(--tae-text-secondary);
+}
+
+.styled-button.primary {
+  background: var(--tae-accent);
+  color: var(--tae-accent-contrast);
+}
+
+footer {
+  background-color: var(--tae-surface-alt);
+  border-top: 1px solid var(--tae-border);
+  color: var(--tae-text-muted);
+}
+
+/* ---------- Compact Overlay Nav Bar (mirrors /shared/components.css) ---------- */
+
+.tae-conv-nav {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 54px;
+  padding: 6px clamp(12px, 3vw, 24px);
+  background: var(--tae-nav-bg);
+  border-bottom: 1px solid var(--tae-border);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.tae-conv-nav__crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.tae-conv-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 9px;
+  border-radius: 999px;
+  color: var(--tae-text-secondary);
+  text-decoration: none;
+  font-weight: 550;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.tae-conv-nav__link:hover {
+  color: var(--tae-text-primary);
+  background: var(--tae-surface-alt);
+}
+
+.tae-conv-nav__sep {
+  color: var(--tae-text-muted);
+  opacity: 0.5;
+  user-select: none;
+}
+
+.tae-conv-nav__cur {
+  color: var(--tae-text-primary);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tae-conv-nav__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tae-conv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--tae-border);
+  background: var(--tae-surface);
+  color: var(--tae-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 560;
+  white-space: nowrap;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.tae-conv-btn:hover {
+  color: var(--tae-text-primary);
+  border-color: var(--tae-border-strong);
+  background: var(--tae-surface-hover);
+}
+
+.tae-conv-btn[aria-pressed="true"] {
+  color: var(--tae-accent);
+  border-color: var(--tae-accent);
+  background: var(--tae-accent-soft);
+}
+
+/* ---------- Attribution Footer Bar ---------- */
+
+.tae-conv-credit {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  padding: 10px clamp(12px, 3vw, 24px);
+  border-top: 1px solid var(--tae-border);
+  background: var(--tae-surface-strong);
+  color: var(--tae-text-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  flex-shrink: 0;
+}
+
+.tae-conv-credit strong {
+  color: var(--tae-text-secondary);
+  font-weight: 600;
+}
+
+.tae-conv-credit__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tae-conv-credit a {
+  color: var(--tae-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tae-conv-credit a:hover {
+  color: var(--tae-accent-hover);
+}
+
+/* Focus visibility */
+.tae-conv-nav a:focus-visible,
+.tae-conv-nav button:focus-visible,
+.tae-conv-credit a:focus-visible {
+  outline: 2px solid var(--tae-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .tae-conv-nav {
+    padding-inline: 10px;
+  }
+  .tae-conv-nav__hub-label,
+  .tae-conv-nav__sep--hub,
+  .tae-conv-nav__cur,
+  .tae-conv-nav__sep--cur {
+    display: none;
+  }
+  .tae-conv-nav__link,
+  .tae-conv-btn {
+    min-height: 44px;
+    padding: 0 11px;
+  }
+  .tae-conv-nav__link:not(.tae-conv-nav__hub-label)::before {
+    content: "\2190 ";
+  }
+  .tae-conv-credit {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

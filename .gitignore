@@ -1,0 +1,10 @@
+# GitHub Actions build artifacts & upstream checkout (never commit)
+_site/
+upstream-convert/
+
+# Local OS / editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

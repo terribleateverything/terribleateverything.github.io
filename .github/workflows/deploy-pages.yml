@@ -1,0 +1,197 @@
+name: Deploy Site & Converter to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    # Weekly refresh every Sunday at 09:00 UTC to pull upstream p2r3/convert updates
+    - cron: "0 9 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+env:
+  # Default branch of https://github.com/p2r3/convert ("master").
+  # To pin a known-good upstream release if a future build breaks, replace with a full commit SHA
+  # (e.g., "4a9d6ac2f589764512f25042449ee9ecbfc14726").
+  CONVERT_REF: "master"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout site repository
+        uses: actions/checkout@v7
+        with:
+          path: site
+
+      - name: Checkout upstream p2r3/convert
+        uses: actions/checkout@v7
+        with:
+          repository: p2r3/convert
+          ref: ${{ env.CONVERT_REF }}
+          submodules: recursive
+          path: upstream-convert
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "latest"
+
+      - name: Install upstream dependencies
+        working-directory: upstream-convert
+        run: bun install --frozen-lockfile
+
+      - name: Configure Vite base path for /projects/converter/
+        working-directory: upstream-convert
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          cfg = Path("vite.config.js")
+          text = cfg.read_text(encoding="utf-8")
+          target = 'base: "./",'
+          replacement = 'base: "/projects/converter/",'
+          if target not in text:
+              sys.exit(
+                  "ERROR: Expected 'base: \"./\",' in upstream vite.config.js but did not find it. "
+                  "Pin CONVERT_REF to a working commit SHA and inspect upstream changes."
+              )
+          cfg.write_text(text.replace(target, replacement, 1), encoding="utf-8")
+          print("Patched vite.config.js base path -> /projects/converter/")
+          PY
+
+      - name: Build upstream converter
+        working-directory: upstream-convert
+        run: |
+          export VITE_COMMIT_SHA="$(git rev-parse HEAD)"
+          echo "Building p2r3/convert @ ${VITE_COMMIT_SHA}"
+          bun run build
+
+      - name: Generate format cache (matches upstream cache:build)
+        working-directory: upstream-convert
+        run: |
+          bun run cache:build
+          test -s dist/cache.json || (echo "ERROR: dist/cache.json was not generated or is empty." && exit 1)
+
+      - name: Inject theme & attribution overlay (CSP-safe external files)
+        run: |
+          cp site/converter-overlay/overlay.css upstream-convert/dist/overlay.css
+          cp site/converter-overlay/overlay.js upstream-convert/dist/overlay.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          index_path = Path("upstream-convert/dist/index.html")
+          if not index_path.exists():
+              sys.exit("ERROR: upstream-convert/dist/index.html missing after build.")
+
+          html = index_path.read_text(encoding="utf-8")
+          injection = (
+              '    <link rel="stylesheet" href="./overlay.css" />\n'
+              '    <script src="./overlay.js"></script>\n'
+          )
+          if "./overlay.css" in html or "./overlay.js" in html:
+              print("Overlay tags already present; skipping injection.")
+          elif "</head>" in html:
+              html = html.replace("</head>", injection + "  </head>", 1)
+              index_path.write_text(html, encoding="utf-8")
+              print("Injected ./overlay.css and ./overlay.js into dist/index.html")
+          else:
+              sys.exit("ERROR: Could not locate </head> in upstream-convert/dist/index.html")
+          PY
+
+      - name: Assemble _site artifact
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='converter-overlay' \
+            --exclude='upstream-convert' \
+            --exclude='_site' \
+            --exclude='.gitignore' \
+            --exclude='README.md' \
+            --exclude='AGENTS.md' \
+            --exclude='PLAN.md' \
+            --exclude='.DS_Store' \
+            site/ _site/
+
+          # Ensure GitHub Pages serves static files directly without Jekyll processing
+          touch _site/.nojekyll
+
+          # Replace local fallback placeholder with freshly built converter dist
+          rm -rf _site/projects/converter
+          mkdir -p _site/projects/converter
+          cp -r upstream-convert/dist/. _site/projects/converter/
+
+          # Ensure upstream GPL-2.0-or-later license accompanies the built app
+          cp upstream-convert/LICENSE _site/projects/converter/LICENSE
+
+      - name: Sanity-check deployed artifact & COI isolation
+        run: |
+          set -e
+          for req in \
+            _site/index.html \
+            _site/projects/index.html \
+            _site/projects/converter/index.html \
+            _site/projects/converter/overlay.css \
+            _site/projects/converter/overlay.js \
+            _site/projects/converter/LICENSE \
+            _site/projects/converter/cache.json \
+            _site/.nojekyll; do
+            if [ ! -f "$req" ]; then
+              echo "ERROR: Required file missing: $req"
+              exit 1
+            fi
+          done
+
+          # Ensure Cross-Origin Isolation service workers stay strictly inside /projects/converter/
+          for leaked in \
+            _site/coi.js \
+            _site/mini-coi.js \
+            _site/projects/coi.js \
+            _site/projects/mini-coi.js; do
+            if [ -e "$leaked" ]; then
+              echo "ERROR: COI service worker leaked outside /projects/converter/: $leaked"
+              exit 1
+            fi
+          done
+
+          if [ ! -f _site/projects/converter/mini-coi.js ]; then
+            echo "WARNING: Expected upstream mini-coi.js inside _site/projects/converter/ (check upstream changes)."
+          fi
+
+          # Confirm overlay uses no inline scripts/styles or external CDN refs in injected HTML
+          grep -q 'href="./overlay.css"' _site/projects/converter/index.html
+          grep -q 'src="./overlay.js"' _site/projects/converter/index.html
+
+          echo "All _site sanity checks passed."
+          ls -lh _site/projects/converter/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

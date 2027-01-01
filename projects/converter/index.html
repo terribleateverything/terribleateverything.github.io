@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Converter — terribleateverything</title>
+  <meta name="description" content="Local-first file converter powered by p2r3/convert (convert.to.it, GPL-2.0-or-later), built automatically by GitHub Actions.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <style>
+    .conv-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      padding-top: clamp(32px, 6vw, 64px);
+      max-width: 720px;
+    }
+
+    .conv-fallback__card {
+      width: 100%;
+      padding: clamp(22px, 4vw, 32px);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .conv-fallback__title {
+      font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+      letter-spacing: -0.035em;
+    }
+
+    .conv-fallback__body {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .conv-fallback__body code {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+
+    .conv-fallback__note {
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .conv-fallback__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 560px) {
+      .conv-fallback__actions .btn {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body data-page="tool" data-title="File Converter" data-crumb="Converter" data-parent="Projects" data-parent-href="/projects/">
+  <main id="main-content" class="container conv-fallback">
+    <section class="conv-fallback__card" aria-labelledby="conv-heading">
+      <span class="status-badge status-badge--reserved">Local fallback page</span>
+      <h1 id="conv-heading" class="conv-fallback__title">File Converter</h1>
+      <p class="conv-fallback__body">
+        The full on-device conversion engine is <strong>not</strong> committed into this repository. Instead, GitHub Actions automatically fetches and builds
+        <code>p2r3/convert</code> (<em>convert.to.it</em>) and injects our theme &amp; navigation overlay into <code>_site/projects/converter/</code> during deployment.
+      </p>
+      <p class="conv-fallback__note">
+        <strong>Attribution &amp; License:</strong> Created by <strong>PortalRunner &amp; contributors</strong> and licensed under
+        <strong>GPL-2.0-or-later</strong>. Cross-origin isolation (<code>mini-coi.js</code>) stays strictly scoped to <code>/projects/converter/</code>.
+      </p>
+      <div class="conv-fallback__actions">
+        <a class="btn btn--primary" href="https://convert.to.it" target="_blank" rel="noopener noreferrer">Open convert.to.it &nearr;</a>
+        <a class="btn btn--ghost" href="https://github.com/p2r3/convert" target="_blank" rel="noopener noreferrer">View p2r3/convert on GitHub</a>
+        <a class="btn btn--ghost" href="/projects/">&larr; Back to Projects</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+</body>
+</html>
