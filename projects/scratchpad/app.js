@@ -37,6 +37,7 @@
     activeId: "",
     wrap: true,
     mono: false,
+    showPreview: true,
     mobilePane: "edit"
   };
 
@@ -146,6 +147,7 @@
         var prefs = JSON.parse(rawPrefs);
         if (typeof prefs.wrap === "boolean") state.wrap = prefs.wrap;
         if (typeof prefs.mono === "boolean") state.mono = prefs.mono;
+        if (typeof prefs.showPreview === "boolean") state.showPreview = prefs.showPreview;
       } catch (_) {}
     }
   }
@@ -180,7 +182,8 @@
     }));
     var ok2 = safeWrite(KEYS.prefs, JSON.stringify({
       wrap: state.wrap,
-      mono: state.mono
+      mono: state.mono,
+      showPreview: state.showPreview
     }));
     if (ok1 && ok2) {
       els.saveStatus.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -476,10 +479,13 @@
     var tab = getActiveTab();
     var isCode = tab.mode === "code";
 
+    var showPreview = !isCode && state.showPreview;
+
     els.stage.classList.toggle("sp-stage--code", isCode);
     els.stage.classList.toggle("sp-stage--notes", !isCode);
+    els.stage.classList.toggle("sp-stage--no-preview", !isCode && !state.showPreview);
     els.stage.classList.toggle("sp-nowrap", !state.wrap);
-    els.stage.setAttribute("data-mobile-pane", state.mobilePane);
+    els.stage.setAttribute("data-mobile-pane", state.showPreview ? state.mobilePane : "edit");
 
     els.textarea.classList.toggle("sp-textarea--mono", isCode || state.mono);
     els.textarea.setAttribute("spellcheck", isCode ? "false" : "true");
@@ -488,13 +494,15 @@
     els.highlightLayer.hidden = !isCode;
     els.langSelect.hidden = !isCode;
     els.langSelect.value = tab.lang;
+    els.previewToggle.hidden = isCode;
+    els.previewToggle.setAttribute("aria-pressed", showPreview ? "true" : "false");
 
     els.modeNotes.setAttribute("aria-pressed", isCode ? "false" : "true");
     els.modeCode.setAttribute("aria-pressed", isCode ? "true" : "false");
     els.wrapToggle.setAttribute("aria-pressed", state.wrap ? "true" : "false");
     els.monoToggle.setAttribute("aria-pressed", state.mono ? "true" : "false");
 
-    els.mobilePanes.classList.toggle("is-visible", !isCode);
+    els.mobilePanes.classList.toggle("is-visible", showPreview);
     els.paneEditBtn.setAttribute("aria-selected", state.mobilePane === "edit" ? "true" : "false");
     els.panePreviewBtn.setAttribute("aria-selected", state.mobilePane === "preview" ? "true" : "false");
 
@@ -503,7 +511,7 @@
       updateGutter(content);
       els.highlightCode.innerHTML = highlightCode(content, tab.lang);
       syncScroll();
-    } else {
+    } else if (showPreview) {
       els.previewContent.innerHTML = renderMarkdown(content);
     }
 
@@ -772,6 +780,14 @@
       renderTabs();
       renderEditorSurface();
       persistNow();
+    });
+
+    els.previewToggle.addEventListener("click", function () {
+      state.showPreview = !state.showPreview;
+      if (!state.showPreview) state.mobilePane = "edit";
+      renderEditorSurface();
+      persistNow();
+      showToast(state.showPreview ? "Preview shown" : "Preview hidden");
     });
 
     els.wrapToggle.addEventListener("click", function () {
@@ -1103,6 +1119,7 @@
       modeNotes: document.getElementById("sp-mode-notes"),
       modeCode: document.getElementById("sp-mode-code"),
       langSelect: document.getElementById("sp-lang-select"),
+      previewToggle: document.getElementById("sp-preview-toggle"),
       findToggle: document.getElementById("sp-find-toggle"),
       wrapToggle: document.getElementById("sp-wrap-toggle"),
       monoToggle: document.getElementById("sp-mono-toggle"),

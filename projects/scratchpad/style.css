@@ -435,7 +435,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
-.sp-stage--code {
+.sp-stage--code,
+.sp-stage--no-preview {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -448,8 +449,13 @@
   border-right: 1px solid var(--border-subtle);
 }
 
-.sp-stage--code .sp-editor-pane {
+.sp-stage--code .sp-editor-pane,
+.sp-stage--no-preview .sp-editor-pane {
   border-right: 0;
+}
+
+.sp-stage--no-preview .sp-preview-pane {
+  display: none;
 }
 
 .sp-gutter {
