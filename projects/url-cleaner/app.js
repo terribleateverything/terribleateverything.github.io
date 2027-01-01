@@ -265,14 +265,10 @@
     onDone();
   }
 
-  function updateMarkdownPreview() {
-    if (!lastSingleResult || lastSingleResult.status !== "ok") {
-      els.mdPreview.value = "";
-      return;
-    }
-    var title = els.mdTitle.value.trim() || lastSingleResult.host || "Link";
-    var escapedTitle = title.replace(/\[/g, "\\[").replace(/\]/g, "\\]");
-    els.mdPreview.value = "[" + escapedTitle + "](" + lastSingleResult.cleanUrl + ")";
+  function buildMarkdownLink(result) {
+    if (!result || result.status !== "ok") return "";
+    var title = String(result.host || "Link").replace(/\[/g, "\\[").replace(/\]/g, "\\]");
+    return "[" + title + "](" + result.cleanUrl + ")";
   }
 
   function renderSingle() {
@@ -372,8 +368,6 @@
     } else {
       els.keptPills.innerHTML = '<span class="param-pill--empty">No query parameters kept.</span>';
     }
-
-    updateMarkdownPreview();
   }
 
   function renderBatch() {
@@ -480,7 +474,6 @@
     });
     els.clearSingle.addEventListener("click", function () {
       els.singleInput.value = "";
-      els.mdTitle.value = "";
       lastSingleInput = "";
       state.restoredKeys = {};
       renderSingle();
@@ -505,8 +498,6 @@
       renderSingle();
     });
 
-    els.mdTitle.addEventListener("input", updateMarkdownPreview);
-
     els.copyBtn.addEventListener("click", function () {
       if (!lastSingleResult || lastSingleResult.status !== "ok") return;
       copyText(lastSingleResult.cleanUrl, function () {
@@ -515,8 +506,9 @@
     });
 
     els.mdBtn.addEventListener("click", function () {
-      if (!els.mdPreview.value) return;
-      copyText(els.mdPreview.value, function () {
+      var md = buildMarkdownLink(lastSingleResult);
+      if (!md) return;
+      copyText(md, function () {
         flashButton(els.mdBtn, "Copied Markdown!", "Copy Markdown", "md");
       });
     });
@@ -524,7 +516,7 @@
     els.shareBtn.addEventListener("click", function () {
       if (!lastSingleResult || lastSingleResult.status !== "ok" || !navigator.share) return;
       navigator.share({
-        title: els.mdTitle.value.trim() || lastSingleResult.host,
+        title: lastSingleResult.host,
         url: lastSingleResult.cleanUrl
       }).catch(function () {});
     });
@@ -640,8 +632,6 @@
       unwrapBar: document.getElementById("uc-unwrap-bar"),
       unwrapDesc: document.getElementById("uc-unwrap-desc"),
       unwrapToggle: document.getElementById("uc-unwrap-toggle"),
-      mdTitle: document.getElementById("uc-md-title"),
-      mdPreview: document.getElementById("uc-md-preview"),
       removedPills: document.getElementById("uc-removed-pills"),
       keptPills: document.getElementById("uc-kept-pills"),
       batchInput: document.getElementById("uc-batch-input"),

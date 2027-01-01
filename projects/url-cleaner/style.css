@@ -316,12 +316,6 @@
   color: var(--text-primary);
 }
 
-.md-row {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
-  gap: 10px;
-}
-
 /* Diff pills */
 .diff-box {
   display: grid;
@@ -573,7 +567,6 @@
 }
 
 @media (max-width: 720px) {
-  .md-row,
   .diff-box,
   .rules-grid {
     grid-template-columns: 1fr;
