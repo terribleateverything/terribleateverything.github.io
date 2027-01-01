@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timezones — terribleateverything</title>
+  <meta name="description" content="World clock and 24-hour overlap scrubber using native Intl.DateTimeFormat for DST-accurate scheduling across cities.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="/projects/timezones/style.css">
+</head>
+<body data-page="tool" data-title="Timezones" data-crumb="Timezones" data-parent="Projects" data-parent-href="/projects/">
+  <main id="main-content" class="container tz-main">
+    <header class="tz-header">
+      <div class="tz-header__text">
+        <h1 class="tz-title">Timezones</h1>
+        <p class="tz-sub">DST-accurate world clock &amp; 24-hour overlap scrubber powered by native <code>Intl.DateTimeFormat</code>.</p>
+      </div>
+      <div class="tz-header__actions">
+        <div class="seg-toggle" role="group" aria-label="Time format">
+          <button type="button" id="tz-fmt-12" class="seg-btn" aria-pressed="true">12h</button>
+          <button type="button" id="tz-fmt-24" class="seg-btn" aria-pressed="false">24h</button>
+        </div>
+        <button type="button" id="tz-now-btn" class="btn btn--ghost btn--sm">Reset to now</button>
+        <button type="button" id="tz-copy-btn" class="btn btn--primary btn--sm">Copy meeting summary</button>
+      </div>
+    </header>
+
+    <!-- Scrubber & Date controls -->
+    <section class="panel tz-scrubber-panel" aria-label="Time scrubber">
+      <div class="tz-scrubber-top">
+        <div class="field">
+          <label class="field-label" for="tz-date">Reference date (DST-aware)</label>
+          <input id="tz-date" class="input mono" type="date">
+        </div>
+        <div class="field">
+          <label class="field-label" for="tz-work-start">Work start (hr)</label>
+          <select id="tz-work-start" class="input select-input mono"></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="tz-work-end">Work end (hr)</label>
+          <select id="tz-work-end" class="input select-input mono"></select>
+        </div>
+      </div>
+
+      <div class="tz-slider-wrap">
+        <div class="tz-slider-head">
+          <label class="field-label" for="tz-slider">Scrub 24-hour timeline (<span id="tz-ref-label">Local</span>)</label>
+          <span id="tz-slider-readout" class="tz-readout mono"></span>
+        </div>
+        <input id="tz-slider" class="tz-slider" type="range" min="0" max="1425" step="15" value="720" aria-label="Scrub time of day in 15-minute increments">
+        <div class="tz-legend">
+          <span class="tz-legend__item"><span class="tz-swatch tz-swatch--work"></span>Work hours</span>
+          <span class="tz-legend__item"><span class="tz-swatch tz-swatch--awake"></span>Awake</span>
+          <span class="tz-legend__item"><span class="tz-swatch tz-swatch--sleep"></span>Sleep</span>
+          <span class="tz-legend__item"><span class="tz-swatch tz-swatch--overlap"></span>All-zone overlap</span>
+        </div>
+      </div>
+
+      <div id="tz-overlap-banner" class="overlap-banner" aria-live="polite"></div>
+    </section>
+
+    <!-- Pinned zones -->
+    <section aria-labelledby="tz-list-heading" class="tz-zones-section">
+      <div class="section-row">
+        <h2 id="tz-list-heading" class="section-title">Pinned zones <span id="tz-zone-count" class="count-pill mono">0</span></h2>
+        <span class="muted-mono">Top zone sets reference date</span>
+      </div>
+      <div id="tz-zones-list" class="tz-list"></div>
+    </section>
+
+    <!-- Add zone picker -->
+    <section class="panel tz-add-panel" aria-labelledby="tz-add-heading">
+      <h2 id="tz-add-heading" class="section-title">Add city / time zone</h2>
+      <div class="tz-presets" id="tz-presets"></div>
+      <div class="tz-search-row">
+        <label class="sr-only" for="tz-search">Search IANA time zones</label>
+        <input id="tz-search" class="input" type="search" placeholder="Search IANA zones (e.g. Tokyo, Berlin, Chicago, UTC)…" autocomplete="off">
+      </div>
+      <div id="tz-picker-results" class="tz-picker-results"></div>
+    </section>
+  </main>
+
+  <div id="tz-toast" class="tool-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+  <script src="/projects/timezones/app.js" defer></script>
+</body>
+</html>

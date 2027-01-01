@@ -16,16 +16,16 @@ Single-domain personal hub and browser-only utility toolbox hosted on GitHub Pag
   - `projects-data.js` — single source of truth for the project catalog.
 - `/projects/index.html`: Filterable directory with search, category chips, `localStorage`-pinned favorites, and a `"Show planned"` toggle.
 
-### Phase 2 — Individual Utility Apps
+### Phase 2 & 3 — Individual Utility Apps (All 8 Live)
 Each tool lives in its own self-contained subfolder under `/projects/<slug>/` using plain HTML/CSS/JS and reusing `/shared/*`:
 1. `/projects/unit-price/` — Unit Price Showdown (**Live**)
 2. `/projects/bill-splitter/` — Group Bill & Receipt Splitter (**Live**)
 3. `/projects/url-cleaner/` — URL Cleaner & Batch Stripper (**Live**)
-4. `/projects/scratchpad/` — Scratchpad (Planned)
-5. `/projects/diff/` — Diff Checker (Planned)
-6. `/projects/format-lab/` — Format Lab (Planned)
-7. `/projects/timezones/` — Timezones (Planned)
-8. `/projects/color-lab/` — Color Lab (Planned)
+4. `/projects/scratchpad/` — Scratchpad (**Live**)
+5. `/projects/diff/` — Diff Checker (**Live**)
+6. `/projects/format-lab/` — Format Lab (**Live**)
+7. `/projects/timezones/` — Timezones (**Live**)
+8. `/projects/color-lab/` — Color Lab (**Live**)
 
 ### Phase 3 — File Converter Integration (Reserved)
 - `/projects/converter/` is reserved for a GitHub Actions workflow that auto-syncs and builds [`p2r3/convert`](https://github.com/p2r3/convert) (**GPL-2.0-or-later**).

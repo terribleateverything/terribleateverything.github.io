@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Lab — terribleateverything</title>
+  <meta name="description" content="Gradient builder, WCAG 2.1 contrast checker with passing-shade suggestions, palette generator, and /shared/tokens.css theme exporter.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="/projects/color-lab/style.css">
+</head>
+<body data-page="tool" data-title="Color Lab" data-crumb="Color Lab" data-parent="Projects" data-parent-href="/projects/">
+  <main id="main-content" class="container cl-main">
+    <header class="cl-header">
+      <div class="cl-header__text">
+        <h1 class="cl-title">Color Lab</h1>
+        <p class="cl-sub">Gradients, WCAG 2.1 contrast math, color harmonies, and exportable CSS tokens matching <code>/shared/tokens.css</code>.</p>
+      </div>
+      <div class="cl-tabs" role="tablist" aria-label="Color Lab studio tool">
+        <button type="button" class="cl-tab" role="tab" data-tab="gradient" aria-selected="true">Gradient Builder</button>
+        <button type="button" class="cl-tab" role="tab" data-tab="contrast" aria-selected="false">Contrast Checker</button>
+        <button type="button" class="cl-tab" role="tab" data-tab="palette" aria-selected="false">Palette Generator</button>
+      </div>
+    </header>
+
+    <!-- Gradient Builder -->
+    <section id="cl-panel-gradient" class="cl-section" role="tabpanel" aria-label="Gradient Builder">
+      <div id="cl-grad-preview" class="panel cl-grad-preview" aria-label="Live gradient preview"></div>
+
+      <div class="panel cl-grad-body">
+        <div class="cl-grad-controls">
+          <div class="field">
+            <span class="field-label">Type</span>
+            <div class="seg-toggle" role="group" aria-label="Gradient type">
+              <button type="button" class="seg-btn" data-grad-type="linear" aria-pressed="true">Linear</button>
+              <button type="button" class="seg-btn" data-grad-type="radial" aria-pressed="false">Radial</button>
+              <button type="button" class="seg-btn" data-grad-type="conic" aria-pressed="false">Conic</button>
+            </div>
+          </div>
+
+          <div class="field" id="cl-angle-field">
+            <label class="field-label" for="cl-grad-angle">Angle (<span id="cl-angle-val">135</span>&deg;)</label>
+            <input id="cl-grad-angle" class="cl-range" type="range" min="0" max="360" value="135">
+          </div>
+
+          <div class="field" id="cl-shape-field" hidden>
+            <label class="field-label" for="cl-grad-shape">Shape</label>
+            <select id="cl-grad-shape" class="input select-input">
+              <option value="circle">Circle</option>
+              <option value="ellipse">Ellipse</option>
+            </select>
+          </div>
+
+          <div class="cl-grad-btns">
+            <button type="button" id="cl-add-stop" class="btn btn--ghost btn--sm">+ Add stop</button>
+            <button type="button" id="cl-rand-grad" class="btn btn--ghost btn--sm">Random galaxy</button>
+          </div>
+        </div>
+
+        <div id="cl-stops-list" class="cl-stops-list"></div>
+
+        <div class="cl-code-box">
+          <code id="cl-grad-css" class="mono"></code>
+          <div class="cl-code-actions">
+            <button type="button" id="cl-copy-css" class="btn btn--primary btn--sm">Copy CSS</button>
+            <button type="button" id="cl-copy-tw" class="btn btn--ghost btn--sm">Copy Tailwind</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contrast Checker -->
+    <section id="cl-panel-contrast" class="cl-section" role="tabpanel" aria-label="Contrast Checker" hidden>
+      <div class="cl-contrast-grid">
+        <div class="panel cl-contrast-inputs">
+          <div class="color-editor">
+            <div class="color-editor__head">
+              <label class="field-label" for="cl-fg-hex">Foreground (Text)</label>
+              <input id="cl-fg-picker" class="color-swatch-input" type="color" value="#f5f2ff" aria-label="Pick foreground color">
+            </div>
+            <div class="color-editor__fields">
+              <input id="cl-fg-hex" class="input mono" type="text" value="#f5f2ff" aria-label="Foreground HEX">
+              <input id="cl-fg-rgb" class="input mono" type="text" aria-label="Foreground RGB" placeholder="rgb(245, 242, 255)">
+              <input id="cl-fg-hsl" class="input mono" type="text" aria-label="Foreground HSL" placeholder="hsl(254, 100%, 97%)">
+            </div>
+          </div>
+
+          <div class="swap-row">
+            <button type="button" id="cl-swap-colors" class="btn btn--ghost btn--sm">Swap colors &harr;</button>
+            <button type="button" id="cl-suggest-btn" class="btn btn--primary btn--sm">Suggest passing shade</button>
+          </div>
+
+          <div class="color-editor">
+            <div class="color-editor__head">
+              <label class="field-label" for="cl-bg-hex">Background</label>
+              <input id="cl-bg-picker" class="color-swatch-input" type="color" value="#0c0918" aria-label="Pick background color">
+            </div>
+            <div class="color-editor__fields">
+              <input id="cl-bg-hex" class="input mono" type="text" value="#0c0918" aria-label="Background HEX">
+              <input id="cl-bg-rgb" class="input mono" type="text" aria-label="Background RGB" placeholder="rgb(12, 9, 24)">
+              <input id="cl-bg-hsl" class="input mono" type="text" aria-label="Background HSL" placeholder="hsl(252, 45%, 6%)">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel cl-contrast-results">
+          <div class="ratio-display">
+            <span class="field-label">WCAG 2.1 Contrast Ratio</span>
+            <div id="cl-ratio-val" class="ratio-num mono">17.85 : 1</div>
+          </div>
+
+          <div id="cl-badges" class="wcag-grid"></div>
+
+          <div id="cl-sample-card" class="contrast-sample">
+            <p class="contrast-sample__large">Large heading sample (24px bold)</p>
+            <p class="contrast-sample__body">Normal body copy sample — check readability across dark galaxy and daylight surfaces.</p>
+            <span class="contrast-sample__ui">UI button / border sample</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Palette Generator -->
+    <section id="cl-panel-palette" class="cl-section" role="tabpanel" aria-label="Palette Generator" hidden>
+      <div class="panel cl-pal-controls">
+        <div class="cl-pal-base">
+          <label class="field-label" for="cl-base-hex">Base color</label>
+          <div class="cl-base-row">
+            <input id="cl-base-picker" class="color-swatch-input" type="color" value="#a78bfa" aria-label="Pick base palette color">
+            <input id="cl-base-hex" class="input mono" type="text" value="#a78bfa" aria-label="Base color HEX">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Copy format</span>
+          <div class="seg-toggle" role="group" aria-label="Palette copy format">
+            <button type="button" class="seg-btn" data-copy-fmt="hex" aria-pressed="true">HEX</button>
+            <button type="button" class="seg-btn" data-copy-fmt="rgb" aria-pressed="false">RGB</button>
+            <button type="button" class="seg-btn" data-copy-fmt="hsl" aria-pressed="false">HSL</button>
+          </div>
+        </div>
+
+        <button type="button" id="cl-export-tokens-btn" class="btn btn--primary btn--sm">Export theme tokens</button>
+      </div>
+
+      <div id="cl-palettes-wrap" class="cl-palettes-wrap"></div>
+
+      <div id="cl-tokens-panel" class="panel cl-tokens-panel" hidden>
+        <div class="cl-tokens-head">
+          <h2 class="section-title">Site Theme Tokens (<code>/shared/tokens.css</code> compatible)</h2>
+          <button type="button" id="cl-copy-tokens-btn" class="btn btn--ghost btn--sm">Copy snippet</button>
+        </div>
+        <pre id="cl-tokens-out" class="cl-tokens-out mono"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="cl-toast" class="tool-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+  <script src="/projects/color-lab/app.js" defer></script>
+</body>
+</html>

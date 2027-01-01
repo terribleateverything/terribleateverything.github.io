@@ -7,11 +7,11 @@
       slug: "format-lab",
       name: "Format Lab",
       category: "Dev Tools",
-      status: "planned",
-      featured: false,
+      status: "live",
+      featured: true,
       href: "/projects/format-lab/",
-      description: "Quick browser-side formatter and validator for JSON, YAML, XML, and messy pasted blobs.",
-      tags: ["json", "formatter", "local"]
+      description: "Prettify, minify, convert JSON/CSV/Markdown tables, encode UTF-8 codecs, and transform text locally.",
+      tags: ["json", "csv", "encode"]
     },
     {
       slug: "url-cleaner",
@@ -50,7 +50,7 @@
       name: "Bill Splitter",
       category: "Calculators",
       status: "live",
-      featured: true,
+      featured: false,
       href: "/projects/bill-splitter/",
       description: "Split itemized checks with custom subsets, weighted shares, tax/tip rules, and penny-perfect settlements.",
       tags: ["math", "money", "group"]
@@ -59,41 +59,41 @@
       slug: "scratchpad",
       name: "Scratchpad",
       category: "Text & Writing",
-      status: "planned",
+      status: "live",
       featured: false,
       href: "/projects/scratchpad/",
-      description: "Distraction-free auto-saving notes tab backed purely by localStorage in your browser.",
-      tags: ["notes", "markdown", "local"]
+      description: "Multi-tab notepad and code editor with safe Markdown preview, syntax highlighting, find/replace, and JSON backup.",
+      tags: ["notes", "markdown", "code"]
     },
     {
       slug: "diff",
       name: "Diff Checker",
       category: "Dev Tools",
-      status: "planned",
+      status: "live",
       featured: false,
       href: "/projects/diff/",
-      description: "Paste two snippets of text or code and highlight line and inline differences locally.",
-      tags: ["compare", "text", "code"]
+      description: "Real line-level diffing with inline word highlights, side-by-side or unified views, and patch download.",
+      tags: ["compare", "text", "patch"]
     },
     {
       slug: "timezones",
       name: "Timezones",
       category: "Everyday",
-      status: "planned",
+      status: "live",
       featured: false,
       href: "/projects/timezones/",
-      description: "Line up multiple cities on a single scrubbable timeline to plan calls without mental math.",
-      tags: ["time", "clock", "schedule"]
+      description: "DST-accurate world clock and 24-hour overlap scrubber using native Intl.DateTimeFormat across cities.",
+      tags: ["time", "dst", "schedule"]
     },
     {
       slug: "color-lab",
       name: "Color Lab",
       category: "Design",
-      status: "planned",
+      status: "live",
       featured: false,
       href: "/projects/color-lab/",
-      description: "Convert HEX, RGB, and HSL values, check WCAG contrast ratios, and tweak quick palettes.",
-      tags: ["css", "contrast", "palette"]
+      description: "Gradient builder, exact WCAG 2.1 contrast checker, palette generator, and CSS theme token exporter.",
+      tags: ["css", "wcag", "palette"]
     }
   ];
 })();

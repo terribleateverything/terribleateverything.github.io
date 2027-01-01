@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Format Lab — terribleateverything</title>
+  <meta name="description" content="Format, minify, convert JSON/CSV/Markdown tables, encode UTF-8 Base64/URL/HTML/Hex/Binary, and transform text 100% locally.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="/projects/format-lab/style.css">
+</head>
+<body data-page="tool" data-title="Format Lab" data-crumb="Format Lab" data-parent="Projects" data-parent-href="/projects/">
+  <main id="main-content" class="container fl-main">
+    <header class="fl-header">
+      <div class="fl-header__text">
+        <h1 class="fl-title">Format Lab</h1>
+        <p class="fl-sub">Prettify, minify, convert data tables, encode/decode, and transform text — chain steps locally in one workspace.</p>
+      </div>
+      <div class="fl-tabs" role="tablist" aria-label="Format Lab mode">
+        <button type="button" class="fl-tab" role="tab" data-mode="format" aria-selected="true">Format / Minify</button>
+        <button type="button" class="fl-tab" role="tab" data-mode="convert" aria-selected="false">Data Convert</button>
+        <button type="button" class="fl-tab" role="tab" data-mode="encode" aria-selected="false">Encode / Decode</button>
+        <button type="button" class="fl-tab" role="tab" data-mode="transform" aria-selected="false">Obfuscate / Transform</button>
+      </div>
+    </header>
+
+    <div id="fl-obfuscate-note" class="notice notice--warn" hidden>
+      <strong>Reminder:</strong> Obfuscation, Base64, and string escaping are <strong>NOT</strong> encryption or security — anyone can reverse them in seconds.
+    </div>
+
+    <!-- Mode Controls Bar -->
+    <section class="panel fl-controls" aria-label="Operation settings">
+      <div id="fl-ctrl-format" class="ctrl-row">
+        <div class="field">
+          <label class="field-label" for="fl-fmt-lang">Language</label>
+          <select id="fl-fmt-lang" class="input select-input">
+            <option value="json">JSON</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="js">JavaScript</option>
+            <option value="sql">SQL</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="fl-fmt-action">Action</label>
+          <select id="fl-fmt-action" class="input select-input">
+            <option value="pretty">Prettify</option>
+            <option value="minify">Minify</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="fl-fmt-indent">Indent</label>
+          <select id="fl-fmt-indent" class="input select-input">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="fl-ctrl-convert" class="ctrl-row" hidden>
+        <div class="field">
+          <label class="field-label" for="fl-conv-from">From</label>
+          <select id="fl-conv-from" class="input select-input">
+            <option value="json">JSON array</option>
+            <option value="csv">CSV</option>
+            <option value="md">Markdown Table</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="fl-conv-to">To</label>
+          <select id="fl-conv-to" class="input select-input">
+            <option value="csv">CSV</option>
+            <option value="json">JSON array</option>
+            <option value="md">Markdown Table</option>
+          </select>
+        </div>
+        <button type="button" id="fl-conv-swap" class="btn btn--ghost btn--sm">Swap &harr;</button>
+      </div>
+
+      <div id="fl-ctrl-encode" class="ctrl-row" hidden>
+        <div class="field">
+          <label class="field-label" for="fl-enc-codec">Codec</label>
+          <select id="fl-enc-codec" class="input select-input">
+            <option value="base64">Base64 (UTF-8)</option>
+            <option value="url">URL Component</option>
+            <option value="html">HTML Entities</option>
+            <option value="hex">Hex (UTF-8 bytes)</option>
+            <option value="binary">Binary (UTF-8 bytes)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="fl-enc-dir">Direction</label>
+          <select id="fl-enc-dir" class="input select-input">
+            <option value="encode">Encode</option>
+            <option value="decode">Decode</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="fl-ctrl-transform" class="ctrl-row" hidden>
+        <div class="field field--wide">
+          <label class="field-label" for="fl-tr-op">Transform / Obfuscate operation</label>
+          <select id="fl-tr-op" class="input select-input">
+            <optgroup label="JS / String escaping (not security)">
+              <option value="hexEscape">Hex string escape (\x..)</option>
+              <option value="uniEscape">Unicode escape (\u....)</option>
+              <option value="b64Eval">Base64 eval-wrapper preview</option>
+              <option value="stripWs">Strip extra whitespace</option>
+            </optgroup>
+            <optgroup label="Case styles">
+              <option value="camel">camelCase</option>
+              <option value="snake">snake_case</option>
+              <option value="kebab">kebab-case</option>
+              <option value="title">Title Case</option>
+              <option value="upper">UPPERCASE</option>
+              <option value="lower">lowercase</option>
+            </optgroup>
+            <optgroup label="Line utilities">
+              <option value="sortLines">Sort lines (A–Z)</option>
+              <option value="sortDesc">Sort lines (Z–A)</option>
+              <option value="dedupe">Deduplicate lines</option>
+              <option value="trimLines">Trim &amp; drop blanks</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <div class="ctrl-actions">
+        <button type="button" id="fl-sample-btn" class="btn btn--ghost btn--sm">Load sample</button>
+        <button type="button" id="fl-run-btn" class="btn btn--primary btn--sm">Run</button>
+        <button type="button" id="fl-clear-btn" class="btn btn--ghost btn--sm">Clear</button>
+      </div>
+    </section>
+
+    <div id="fl-error" class="notice notice--danger" role="alert" hidden></div>
+
+    <!-- Input / Output panes -->
+    <section class="fl-panes" aria-label="Input and output">
+      <div class="panel fl-pane">
+        <div class="fl-pane__head">
+          <label class="field-label" for="fl-input">Input</label>
+          <span id="fl-in-meta" class="muted-mono">0 chars</span>
+        </div>
+        <textarea id="fl-input" class="input mono fl-textarea" rows="12" placeholder="Paste text, JSON, CSV, code, or encoded strings…" spellcheck="false"></textarea>
+      </div>
+
+      <div class="panel fl-pane">
+        <div class="fl-pane__head">
+          <label class="field-label" for="fl-output">Output</label>
+          <span id="fl-out-meta" class="muted-mono">0 chars</span>
+        </div>
+        <textarea id="fl-output" class="input mono fl-textarea" rows="12" readonly placeholder="Transformed output appears here…" spellcheck="false"></textarea>
+        <div class="fl-out-actions">
+          <button type="button" id="fl-chain-btn" class="btn btn--ghost btn--sm">&larr; Use output as input</button>
+          <button type="button" id="fl-copy-btn" class="btn btn--primary btn--sm">Copy output</button>
+          <button type="button" id="fl-download-btn" class="btn btn--ghost btn--sm">Download</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data converter table preview -->
+    <section id="fl-table-section" class="panel fl-table-panel" aria-labelledby="fl-table-heading" hidden>
+      <div class="fl-pane__head">
+        <h2 id="fl-table-heading" class="section-title">Table preview</h2>
+        <span id="fl-table-meta" class="muted-mono"></span>
+      </div>
+      <div id="fl-table-wrap" class="fl-table-wrap"></div>
+    </section>
+  </main>
+
+  <div id="fl-toast" class="tool-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+  <script src="/projects/format-lab/app.js" defer></script>
+</body>
+</html>

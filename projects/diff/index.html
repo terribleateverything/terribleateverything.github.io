@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diff Checker — terribleateverything</title>
+  <meta name="description" content="Compare text or code with real line-level Myers/LCS diffing, inline word highlights, side-by-side or unified view, and patch export.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="/projects/diff/style.css">
+</head>
+<body data-page="tool" data-title="Diff Checker" data-crumb="Diff Checker" data-parent="Projects" data-parent-href="/projects/">
+  <main id="main-content" class="container df-main">
+    <header class="df-header">
+      <div class="df-header__text">
+        <h1 class="df-title">Diff Checker</h1>
+        <p class="df-sub">Real line-level diffing with inline word highlights, context folding, and unified patch export.</p>
+      </div>
+      <div class="df-header__actions">
+        <button type="button" id="df-sample-btn" class="btn btn--ghost btn--sm">Load sample</button>
+        <button type="button" id="df-swap-btn" class="btn btn--ghost btn--sm">Swap panes</button>
+        <button type="button" id="df-clear-btn" class="btn btn--ghost btn--sm">Clear both</button>
+      </div>
+    </header>
+
+    <!-- Two input panes -->
+    <section class="df-inputs" aria-label="Text comparison inputs">
+      <div class="panel df-pane">
+        <div class="df-pane__head">
+          <label class="field-label" for="df-original">Original</label>
+          <div class="df-pane__btns">
+            <button type="button" class="mini-btn" id="df-paste-orig">Paste</button>
+            <button type="button" class="mini-btn" id="df-file-orig-btn">Load file</button>
+            <input type="file" id="df-file-orig" class="sr-only">
+            <button type="button" class="mini-btn" id="df-clear-orig">Clear</button>
+          </div>
+        </div>
+        <textarea id="df-original" class="input mono df-textarea" rows="8" placeholder="Paste original text or code…" spellcheck="false"></textarea>
+      </div>
+
+      <div class="panel df-pane">
+        <div class="df-pane__head">
+          <label class="field-label" for="df-modified">Modified</label>
+          <div class="df-pane__btns">
+            <button type="button" class="mini-btn" id="df-paste-mod">Paste</button>
+            <button type="button" class="mini-btn" id="df-file-mod-btn">Load file</button>
+            <input type="file" id="df-file-mod" class="sr-only">
+            <button type="button" class="mini-btn" id="df-clear-mod">Clear</button>
+          </div>
+        </div>
+        <textarea id="df-modified" class="input mono df-textarea" rows="8" placeholder="Paste modified text or code…" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <!-- Controls & summary bar -->
+    <section class="panel df-toolbar" aria-label="Diff view options">
+      <div class="df-toolbar__left">
+        <div class="seg-toggle" role="group" aria-label="Diff layout">
+          <button type="button" id="df-view-split" class="seg-btn" aria-pressed="true">Side-by-Side</button>
+          <button type="button" id="df-view-unified" class="seg-btn" aria-pressed="false">Unified</button>
+        </div>
+
+        <button type="button" id="df-opt-ws" class="mini-pill" aria-pressed="false">Ignore whitespace</button>
+        <button type="button" id="df-opt-case" class="mini-pill" aria-pressed="false">Ignore case</button>
+        <button type="button" id="df-opt-fold" class="mini-pill" aria-pressed="false">Collapse unchanged</button>
+      </div>
+
+      <div class="df-toolbar__right">
+        <div id="df-stats" class="df-stats mono" aria-live="polite"></div>
+        <div class="df-jump-group">
+          <button type="button" id="df-prev-change" class="mini-pill" title="Previous change" aria-label="Previous change">&uarr; Prev</button>
+          <button type="button" id="df-next-change" class="mini-pill" title="Next change" aria-label="Next change">Next &darr;</button>
+        </div>
+        <button type="button" id="df-copy-patch" class="btn btn--primary btn--sm">Copy patch</button>
+        <button type="button" id="df-download-btn" class="btn btn--ghost btn--sm">Download .diff</button>
+      </div>
+    </section>
+
+    <div id="df-guard-alert" class="alert alert--warn" role="status" aria-live="polite" hidden></div>
+
+    <!-- Diff output -->
+    <section class="panel df-output-panel" aria-label="Diff output">
+      <div id="df-empty" class="df-empty">
+        <p>Paste text into both panes (or click <strong>Load sample</strong>) to inspect line and inline word differences.</p>
+      </div>
+      <div id="df-output" class="df-output mono" hidden></div>
+    </section>
+  </main>
+
+  <div id="df-toast" class="tool-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+  <script src="/projects/diff/app.js" defer></script>
+</body>
+</html>

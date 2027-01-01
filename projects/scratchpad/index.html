@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scratchpad — terribleateverything</title>
+  <meta name="description" content="Multi-tab browser notepad and lightweight code editor with safe Markdown preview, syntax highlighting, find/replace, and local JSON backup.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="/projects/scratchpad/style.css">
+</head>
+<body data-page="tool" data-title="Scratchpad" data-crumb="Scratchpad" data-parent="Projects" data-parent-href="/projects/">
+  <main id="main-content" class="container sp-main">
+    <header class="sp-header">
+      <div class="sp-header__text">
+        <h1 class="sp-title">Scratchpad</h1>
+        <p class="sp-sub">Multi-tab notes &amp; lightweight code editor saved continuously in your browser.</p>
+      </div>
+      <div class="sp-header__actions">
+        <button type="button" id="sp-import-file-btn" class="btn btn--ghost btn--sm">Import file</button>
+        <input type="file" id="sp-import-file-input" class="sr-only" accept=".txt,.md,.markdown,.html,.htm,.css,.js,.mjs,.cjs,.ts,.py,.json,.sql,.xml,.yaml,.yml,.csv,.sh,.log">
+        <button type="button" id="sp-backup-export-btn" class="btn btn--ghost btn--sm">Export backup</button>
+        <button type="button" id="sp-backup-import-btn" class="btn btn--ghost btn--sm">Restore backup</button>
+        <input type="file" id="sp-backup-import-input" class="sr-only" accept=".json,application/json">
+      </div>
+    </header>
+
+    <div id="sp-quota-alert" class="alert alert--danger" role="alert" hidden></div>
+
+    <!-- Tab Bar -->
+    <section class="panel sp-shell" aria-label="Scratchpad workspace">
+      <div class="sp-tabbar">
+        <div id="sp-tabs" class="sp-tabs" role="tablist" aria-label="Open tabs"></div>
+        <button type="button" id="sp-new-tab-btn" class="sp-tab-add" aria-label="New tab" title="New tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New</span>
+        </button>
+      </div>
+
+      <!-- Active Tab Controls & Toolbar -->
+      <div class="sp-toolbar">
+        <div class="sp-tab-meta">
+          <label class="sr-only" for="sp-tab-title">Tab name</label>
+          <input id="sp-tab-title" class="input sp-tab-title" type="text" maxlength="60" placeholder="Untitled">
+          <div class="sp-tab-order">
+            <button type="button" id="sp-move-left" class="icon-tool" title="Move tab left" aria-label="Move tab left">&larr;</button>
+            <button type="button" id="sp-move-right" class="icon-tool" title="Move tab right" aria-label="Move tab right">&rarr;</button>
+            <button type="button" id="sp-dup-tab" class="icon-tool" title="Duplicate tab" aria-label="Duplicate tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
+            <button type="button" id="sp-del-tab" class="icon-tool icon-tool--danger" title="Delete tab" aria-label="Delete tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sp-controls-row">
+          <div class="seg-toggle" role="group" aria-label="Tab mode">
+            <button type="button" id="sp-mode-notes" class="seg-btn" aria-pressed="true">Notes / MD</button>
+            <button type="button" id="sp-mode-code" class="seg-btn" aria-pressed="false">Code</button>
+          </div>
+
+          <label class="sr-only" for="sp-lang-select">Syntax language</label>
+          <select id="sp-lang-select" class="input select-compact" hidden>
+            <option value="js">JavaScript</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="py">Python</option>
+            <option value="json">JSON</option>
+            <option value="sql">SQL</option>
+            <option value="md">Markdown</option>
+          </select>
+
+          <button type="button" id="sp-find-toggle" class="mini-pill" aria-pressed="false">Find</button>
+          <button type="button" id="sp-wrap-toggle" class="mini-pill" aria-pressed="true">Wrap</button>
+          <button type="button" id="sp-mono-toggle" class="mini-pill" aria-pressed="false">Mono</button>
+          <button type="button" id="sp-undo-btn" class="mini-pill" title="Undo" aria-label="Undo">Undo</button>
+          <button type="button" id="sp-redo-btn" class="mini-pill" title="Redo" aria-label="Redo">Redo</button>
+
+          <label class="sr-only" for="sp-snippet-select">Insert helper snippet</label>
+          <select id="sp-snippet-select" class="input select-compact">
+            <option value="">Insert…</option>
+            <option value="date">ISO Date</option>
+            <option value="timestamp">Timestamp</option>
+            <option value="checklist">Checklist</option>
+            <option value="table">MD Table</option>
+            <option value="codeblock">Code fence</option>
+            <option value="jsfn">JS function</option>
+            <option value="html5">HTML5 stub</option>
+          </select>
+
+          <label class="sr-only" for="sp-export-ext">Export format</label>
+          <div class="export-group">
+            <select id="sp-export-ext" class="input select-compact">
+              <option value="txt">.txt</option>
+              <option value="md">.md</option>
+              <option value="html">.html</option>
+              <option value="js">.js</option>
+              <option value="py">.py</option>
+              <option value="json">.json</option>
+              <option value="css">.css</option>
+            </select>
+            <button type="button" id="sp-export-btn" class="mini-pill mini-pill--accent">Export</button>
+            <button type="button" id="sp-copy-btn" class="mini-pill">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delete confirm bar -->
+      <div id="sp-del-confirm" class="confirm-bar" role="alertdialog" aria-label="Confirm tab deletion" hidden>
+        <span id="sp-del-confirm-text">Delete this non-empty tab?</span>
+        <div class="confirm-bar__actions">
+          <button type="button" id="sp-del-yes" class="btn btn--danger btn--xs">Delete</button>
+          <button type="button" id="sp-del-no" class="btn btn--ghost btn--xs">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Find & Replace Bar -->
+      <div id="sp-find-bar" class="find-bar" hidden>
+        <div class="find-bar__row">
+          <input id="sp-find-input" class="input mono" type="text" placeholder="Find…" aria-label="Find text">
+          <input id="sp-replace-input" class="input mono" type="text" placeholder="Replace with…" aria-label="Replace text">
+          <button type="button" id="sp-case-toggle" class="mini-pill" aria-pressed="false" title="Match case">Aa</button>
+        </div>
+        <div class="find-bar__row">
+          <span id="sp-find-count" class="muted-mono">0 matches</span>
+          <div class="find-bar__actions">
+            <button type="button" id="sp-find-prev" class="mini-pill">Prev</button>
+            <button type="button" id="sp-find-next" class="mini-pill">Next</button>
+            <button type="button" id="sp-replace-one" class="mini-pill">Replace</button>
+            <button type="button" id="sp-replace-all" class="mini-pill">All</button>
+            <button type="button" id="sp-find-close" class="mini-pill" aria-label="Close find bar">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Edit / Preview Switcher (Notes mode only) -->
+      <div id="sp-mobile-panes" class="mobile-panes" role="tablist" aria-label="Editor view">
+        <button type="button" id="sp-pane-edit-btn" class="seg-btn" role="tab" aria-selected="true">Edit</button>
+        <button type="button" id="sp-pane-preview-btn" class="seg-btn" role="tab" aria-selected="false">Preview</button>
+      </div>
+
+      <!-- Editor Stage -->
+      <div id="sp-stage" class="sp-stage sp-stage--notes">
+        <div id="sp-editor-pane" class="sp-editor-pane">
+          <div id="sp-gutter" class="sp-gutter mono" aria-hidden="true" hidden>1</div>
+          <div class="sp-code-stack">
+            <pre id="sp-highlight-layer" class="sp-highlight mono" aria-hidden="true" hidden><code id="sp-highlight-code"></code></pre>
+            <textarea id="sp-textarea" class="sp-textarea" placeholder="Start typing notes, Markdown, or code…" spellcheck="true" aria-label="Document editor"></textarea>
+          </div>
+        </div>
+
+        <div id="sp-preview-pane" class="sp-preview-pane" aria-label="Markdown preview">
+          <div id="sp-preview-content" class="md-preview"></div>
+        </div>
+      </div>
+
+      <!-- Footer Status & Stats Bar -->
+      <div class="sp-statusbar mono">
+        <div class="sp-stats" id="sp-stats">0 words · 0 chars · 1 line · &lt;1 min read</div>
+        <div id="sp-save-status" class="sp-save-status">Saved locally</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="sp-toast" class="tool-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+  <script src="/projects/scratchpad/app.js" defer></script>
+</body>
+</html>
