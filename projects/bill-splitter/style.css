@@ -431,15 +431,18 @@
 }
 
 .seg-toggle--wide {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   width: 100%;
+}
+
+.seg-toggle--wide .seg-btn {
+  flex: 1 1 auto;
 }
 
 .seg-btn {
   min-height: 36px;
   min-width: 40px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
@@ -478,7 +481,7 @@
 
 .rules-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
   gap: 12px;
 }
 
