@@ -1,0 +1,195 @@
+/* ==========================================================================
+   terribleateverything.github.io — Shared Design Tokens
+   Decoupled from layout styles so /projects/* tools and the future
+   /projects/converter/ CSS overlay can import this sheet standalone.
+   ========================================================================== */
+
+:root,
+[data-theme="nebula"] {
+  color-scheme: dark;
+
+  /* Backgrounds & nebula gradient stops */
+  --bg-base: #0c0918;
+  --bg-elevated: #141028;
+  --nebula-a: rgba(139, 92, 246, 0.28);
+  --nebula-b: rgba(192, 132, 252, 0.16);
+  --nebula-c: rgba(56, 189, 248, 0.12);
+  --star-rgb: 236, 229, 255;
+
+  /* Translucent glass surfaces */
+  --surface: rgba(24, 18, 46, 0.62);
+  --surface-strong: rgba(28, 21, 54, 0.84);
+  --surface-hover: rgba(34, 26, 64, 0.78);
+  --surface-muted: rgba(20, 15, 39, 0.42);
+  --nav-bg: rgba(14, 10, 29, 0.72);
+  --glass-blur: 16px;
+  --glass-sat: 140%;
+
+  /* Borders & depth */
+  --border: rgba(196, 181, 253, 0.15);
+  --border-strong: rgba(196, 181, 253, 0.30);
+  --border-subtle: rgba(196, 181, 253, 0.09);
+  --glow-accent: 0 0 28px rgba(139, 92, 246, 0.22);
+  --shadow-card: 0 12px 36px rgba(4, 2, 12, 0.42);
+  --shadow-popover: 0 18px 48px rgba(3, 2, 10, 0.62);
+
+  /* Text */
+  --text-primary: #f5f2ff;
+  --text-secondary: #c5bede;
+  --text-muted: #948bb8;
+
+  /* Accents & status */
+  --accent: #a78bfa;
+  --accent-hover: #c4b5fd;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --accent-border: rgba(167, 139, 250, 0.38);
+  --accent-contrast: #120c24;
+  --pin-color: #f5c451;
+  --status-live: #4ade80;
+  --status-live-soft: rgba(74, 222, 128, 0.14);
+  --status-planned: #a78bfa;
+  --status-planned-soft: rgba(167, 139, 250, 0.12);
+  --status-reserved: #38bdf8;
+  --status-reserved-soft: rgba(56, 189, 248, 0.13);
+
+  /* Swatch preview (used by theme picker) */
+  --swatch-nebula: linear-gradient(135deg, #0c0918 0%, #4c1d95 55%, #a78bfa 100%);
+  --swatch-daylight: linear-gradient(135deg, #f6f3fc 0%, #ddd6fe 55%, #6d28d9 100%);
+  --swatch-midnight: linear-gradient(135deg, #04070e 0%, #0f2942 55%, #38bdf8 100%);
+  --swatch-ember: linear-gradient(135deg, #140c10 0%, #5c1d2e 55%, #fb923c 100%);
+
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Geometry & spacing */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --nav-height: 64px;
+  --content-max: 1040px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+}
+
+[data-theme="daylight"] {
+  color-scheme: light;
+
+  --bg-base: #f6f3fc;
+  --bg-elevated: #ffffff;
+  --nebula-a: rgba(139, 92, 246, 0.16);
+  --nebula-b: rgba(236, 72, 153, 0.09);
+  --nebula-c: rgba(56, 189, 248, 0.11);
+  --star-rgb: 109, 40, 217;
+
+  --surface: rgba(255, 255, 255, 0.74);
+  --surface-strong: rgba(255, 255, 255, 0.94);
+  --surface-hover: rgba(255, 255, 255, 0.90);
+  --surface-muted: rgba(242, 237, 252, 0.62);
+  --nav-bg: rgba(248, 246, 253, 0.78);
+
+  --border: rgba(76, 29, 149, 0.13);
+  --border-strong: rgba(76, 29, 149, 0.28);
+  --border-subtle: rgba(76, 29, 149, 0.08);
+  --glow-accent: 0 0 24px rgba(109, 40, 217, 0.14);
+  --shadow-card: 0 10px 30px rgba(46, 16, 101, 0.08);
+  --shadow-popover: 0 18px 44px rgba(46, 16, 101, 0.16);
+
+  --text-primary: #1a1430;
+  --text-secondary: #4a4168;
+  --text-muted: #6c628b;
+
+  --accent: #6d28d9;
+  --accent-hover: #5b21b6;
+  --accent-soft: rgba(109, 40, 217, 0.10);
+  --accent-border: rgba(109, 40, 217, 0.30);
+  --accent-contrast: #ffffff;
+  --pin-color: #c98a00;
+  --status-live: #15803d;
+  --status-live-soft: rgba(21, 128, 61, 0.11);
+  --status-planned: #6d28d9;
+  --status-planned-soft: rgba(109, 40, 217, 0.09);
+  --status-reserved: #0369a1;
+  --status-reserved-soft: rgba(3, 105, 161, 0.10);
+}
+
+[data-theme="midnight"] {
+  color-scheme: dark;
+
+  --bg-base: #04070e;
+  --bg-elevated: #0a101d;
+  --nebula-a: rgba(56, 189, 248, 0.17);
+  --nebula-b: rgba(99, 102, 241, 0.15);
+  --nebula-c: rgba(20, 184, 166, 0.11);
+  --star-rgb: 224, 242, 254;
+
+  --surface: rgba(11, 18, 32, 0.72);
+  --surface-strong: rgba(14, 22, 39, 0.90);
+  --surface-hover: rgba(18, 28, 49, 0.86);
+  --surface-muted: rgba(9, 14, 26, 0.50);
+  --nav-bg: rgba(5, 9, 18, 0.78);
+
+  --border: rgba(148, 197, 255, 0.13);
+  --border-strong: rgba(125, 211, 252, 0.30);
+  --border-subtle: rgba(148, 197, 255, 0.08);
+  --glow-accent: 0 0 28px rgba(56, 189, 248, 0.18);
+  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.56);
+  --shadow-popover: 0 18px 48px rgba(0, 0, 0, 0.72);
+
+  --text-primary: #eef6ff;
+  --text-secondary: #aec3dc;
+  --text-muted: #7890ad;
+
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-border: rgba(56, 189, 248, 0.36);
+  --accent-contrast: #031521;
+  --status-planned: #7dd3fc;
+  --status-planned-soft: rgba(56, 189, 248, 0.11);
+  --status-reserved: #2dd4bf;
+  --status-reserved-soft: rgba(45, 212, 191, 0.13);
+}
+
+[data-theme="ember"] {
+  color-scheme: dark;
+
+  --bg-base: #130b0f;
+  --bg-elevated: #1e1218;
+  --nebula-a: rgba(251, 146, 60, 0.19);
+  --nebula-b: rgba(244, 63, 94, 0.16);
+  --nebula-c: rgba(168, 85, 247, 0.12);
+  --star-rgb: 255, 237, 213;
+
+  --surface: rgba(34, 20, 27, 0.66);
+  --surface-strong: rgba(41, 24, 33, 0.88);
+  --surface-hover: rgba(48, 28, 39, 0.82);
+  --surface-muted: rgba(27, 16, 22, 0.45);
+  --nav-bg: rgba(19, 11, 15, 0.76);
+
+  --border: rgba(253, 186, 116, 0.15);
+  --border-strong: rgba(253, 186, 116, 0.32);
+  --border-subtle: rgba(253, 186, 116, 0.08);
+  --glow-accent: 0 0 28px rgba(251, 146, 60, 0.19);
+  --shadow-card: 0 12px 36px rgba(8, 2, 5, 0.48);
+  --shadow-popover: 0 18px 48px rgba(6, 2, 4, 0.66);
+
+  --text-primary: #fff4ed;
+  --text-secondary: #e2c2b6;
+  --text-muted: #ac897f;
+
+  --accent: #fb923c;
+  --accent-hover: #fdba74;
+  --accent-soft: rgba(251, 146, 60, 0.16);
+  --accent-border: rgba(251, 146, 60, 0.38);
+  --accent-contrast: #1e0d05;
+  --status-planned: #fdba74;
+  --status-planned-soft: rgba(251, 146, 60, 0.12);
+  --status-reserved: #f472b6;
+  --status-reserved-soft: rgba(244, 114, 182, 0.13);
+}

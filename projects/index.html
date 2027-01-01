@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects — terribleateverything</title>
+  <meta name="description" content="Directory of planned and live browser-only utilities hosted on terribleateverything.github.io.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="/shared/pages/projects.css">
+</head>
+<body data-page="projects" data-title="Projects" data-crumb="Projects">
+  <main id="main-content" class="container dir-main">
+    <header class="dir-header">
+      <h1 class="dir-title">Projects</h1>
+      <p class="dir-sub">Small, single-purpose browser tools. Zero accounts, shared local preferences.</p>
+      <p id="dir-summary" class="dir-summary mono" aria-live="polite"></p>
+    </header>
+
+    <section class="dir-controls" aria-label="Filter projects">
+      <div class="dir-controls__row">
+        <div class="search-field">
+          <svg class="search-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <label for="project-search" class="sr-only">Search projects</label>
+          <input id="project-search" class="search-field__input" type="search" placeholder="Search tools, categories, or tags..." autocomplete="off" spellcheck="false">
+          <kbd class="search-field__kbd" aria-hidden="true">/</kbd>
+          <button type="button" id="search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
+        </div>
+
+        <label class="toggle-pill" for="show-planned-toggle">
+          <input id="show-planned-toggle" type="checkbox" checked>
+          <span class="toggle-pill__track" aria-hidden="true">
+            <span class="toggle-pill__thumb"></span>
+          </span>
+          <span class="toggle-pill__label">Show planned</span>
+        </label>
+      </div>
+
+      <div id="category-chips" class="chip-row" role="group" aria-label="Filter by category"></div>
+    </section>
+
+    <section id="pinned-section" class="dir-section" aria-labelledby="pinned-heading" hidden>
+      <div class="dir-section__head">
+        <h2 id="pinned-heading" class="dir-section__title">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="12 2.5 14.9 8.6 21.6 9.5 16.7 14.2 17.9 20.9 12 17.7 6.1 20.9 7.3 14.2 2.4 9.5 9.1 8.6 12 2.5"></polygon>
+          </svg>
+          <span>Pinned</span>
+        </h2>
+        <span id="pinned-count" class="dir-section__count mono"></span>
+      </div>
+      <div id="pinned-grid" class="projects-grid"></div>
+    </section>
+
+    <section class="dir-section" aria-labelledby="all-heading">
+      <div class="dir-section__head">
+        <h2 id="all-heading" class="dir-section__title">All projects</h2>
+        <span id="results-count" class="dir-section__count mono" aria-live="polite"></span>
+      </div>
+      <div id="projects-grid" class="projects-grid"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <p id="empty-title" class="empty-state__title">No matching projects</p>
+        <p id="empty-body" class="empty-state__body">Try adjusting your search or filter settings.</p>
+        <div class="empty-state__actions">
+          <button type="button" id="empty-show-planned" class="btn btn--primary btn--sm" hidden>Show planned tools</button>
+          <button type="button" id="empty-reset" class="btn btn--ghost btn--sm">Reset filters</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+  <script src="/shared/projects-data.js" defer></script>
+  <script src="/shared/pages/projects.js" defer></script>
+</body>
+</html>
