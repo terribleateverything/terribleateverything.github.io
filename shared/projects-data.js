@@ -8,7 +8,7 @@
       name: "Format Lab",
       category: "Dev Tools",
       status: "planned",
-      featured: true,
+      featured: false,
       href: "/projects/format-lab/",
       description: "Quick browser-side formatter and validator for JSON, YAML, XML, and messy pasted blobs.",
       tags: ["json", "formatter", "local"]
@@ -17,20 +17,20 @@
       slug: "url-cleaner",
       name: "URL Cleaner",
       category: "Privacy & Web",
-      status: "planned",
+      status: "live",
       featured: true,
       href: "/projects/url-cleaner/",
-      description: "Strip tracking query params, inspect redirects, and copy clean shareable links instantly.",
+      description: "Strip tracking query params, unwrap safe redirects, restore needed params, and batch-clean links locally.",
       tags: ["privacy", "utm", "links"]
     },
     {
       slug: "unit-price",
       name: "Unit Price",
       category: "Calculators",
-      status: "planned",
+      status: "live",
       featured: true,
       href: "/projects/unit-price/",
-      description: "Compare grocery or bulk item sizes side-by-side to see which option actually costs less.",
+      description: "Compare sizes & multi-packs across weight, volume, and count units with saved target benchmark prices.",
       tags: ["math", "shopping", "compare"]
     },
     {
@@ -49,10 +49,10 @@
       slug: "bill-splitter",
       name: "Bill Splitter",
       category: "Calculators",
-      status: "planned",
-      featured: false,
+      status: "live",
+      featured: true,
       href: "/projects/bill-splitter/",
-      description: "Split checks with custom items, shared appetizers, tax, and tip without spreadsheet pain.",
+      description: "Split itemized checks with custom subsets, weighted shares, tax/tip rules, and penny-perfect settlements.",
       tags: ["math", "money", "group"]
     },
     {

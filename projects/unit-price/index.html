@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit Price Showdown — terribleateverything</title>
+  <meta name="description" content="Compare grocery and bulk sizes across weight, volume, and count units with multi-pack math and saved target benchmark prices.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="/projects/unit-price/style.css">
+</head>
+<body data-page="tool" data-title="Unit Price Showdown" data-crumb="Unit Price" data-parent="Projects" data-parent-href="/projects/">
+  <main id="main-content" class="container up-main">
+    <header class="up-header">
+      <div class="up-header__text">
+        <h1 class="up-title">Unit Price Showdown</h1>
+        <p class="up-sub">Compare sizes, multi-packs, and mixed weight/volume/count units side by side. Saved locally in your browser.</p>
+      </div>
+      <div class="up-header__actions">
+        <button type="button" id="up-add-btn" class="btn btn--primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add item</span>
+        </button>
+        <button type="button" id="up-copy-btn" class="btn btn--ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="up-copy-label">Copy summary</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="panel up-toolbar" aria-label="Comparison controls">
+      <div class="up-toolbar__group">
+        <label class="field-label" for="up-display-unit">Compare price per</label>
+        <select id="up-display-unit" class="input select-input"></select>
+      </div>
+
+      <div class="up-toolbar__group" id="up-target-select-wrap">
+        <label class="field-label" for="up-active-benchmark">Active benchmark</label>
+        <select id="up-active-benchmark" class="input select-input">
+          <option value="">None selected</option>
+        </select>
+      </div>
+
+      <div class="up-toolbar__buttons">
+        <button type="button" id="up-sample-btn" class="btn btn--ghost btn--sm">Load sample</button>
+        <button type="button" id="up-reset-btn" class="btn btn--ghost btn--sm btn--danger-hover">Clear all</button>
+      </div>
+    </section>
+
+    <div id="up-compat-alert" class="alert alert--warn" role="status" aria-live="polite" hidden></div>
+
+    <section id="up-winner-banner" class="winner-banner" aria-live="polite" hidden></section>
+
+    <section aria-labelledby="up-items-heading">
+      <div class="section-row">
+        <h2 id="up-items-heading" class="section-title">Items <span id="up-item-count" class="count-pill mono">0</span></h2>
+        <span id="up-category-hint" class="muted-mono"></span>
+      </div>
+
+      <div id="up-items-grid" class="up-grid"></div>
+
+      <div id="up-empty-state" class="panel empty-box" hidden>
+        <p class="empty-box__title">No items to compare yet</p>
+        <p class="empty-box__sub">Add two or more products to automatically convert units and find the cheapest option.</p>
+        <div class="empty-box__actions">
+          <button type="button" id="up-empty-add" class="btn btn--primary btn--sm">Add first item</button>
+          <button type="button" id="up-empty-sample" class="btn btn--ghost btn--sm">Load sample showdown</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel up-benchmarks" aria-labelledby="up-bm-heading">
+      <div class="up-benchmarks__head">
+        <div>
+          <h2 id="up-bm-heading" class="section-title">Target / Benchmark Prices</h2>
+          <p class="up-benchmarks__sub">Save your usual baseline price to instantly spot real deals in the aisle.</p>
+        </div>
+        <button type="button" id="up-bm-toggle-form" class="btn btn--ghost btn--sm">+ Save target</button>
+      </div>
+
+      <form id="up-bm-form" class="bm-form" hidden>
+        <input type="hidden" id="up-bm-edit-id" value="">
+        <div class="bm-form__grid">
+          <div class="field">
+            <label class="field-label" for="up-bm-name">Label</label>
+            <input id="up-bm-name" class="input" type="text" placeholder="e.g. Sparkling water" maxlength="60" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="up-bm-price">Target price ($)</label>
+            <input id="up-bm-price" class="input mono" type="number" step="any" min="0.0001" inputmode="decimal" placeholder="0.35" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="up-bm-unit">Per unit</label>
+            <select id="up-bm-unit" class="input select-input"></select>
+          </div>
+        </div>
+        <div class="bm-form__actions">
+          <button type="submit" id="up-bm-save-btn" class="btn btn--primary btn--sm">Save benchmark</button>
+          <button type="button" id="up-bm-cancel-btn" class="btn btn--ghost btn--sm">Cancel</button>
+        </div>
+      </form>
+
+      <div id="up-bm-list" class="bm-list"></div>
+      <p id="up-bm-empty" class="bm-empty">No saved target prices yet. Save one above to compare store prices against your baseline.</p>
+    </section>
+  </main>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+  <script src="/projects/unit-price/app.js" defer></script>
+</body>
+</html>

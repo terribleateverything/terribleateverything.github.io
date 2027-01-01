@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Bill &amp; Receipt Splitter — terribleateverything</title>
+  <meta name="description" content="Split itemized bills with custom subsets, weighted shares, tax/tip toggles, penny-perfect rounding, and settlement lines.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="/projects/bill-splitter/style.css">
+</head>
+<body data-page="tool" data-title="Bill Splitter" data-crumb="Bill Splitter" data-parent="Projects" data-parent-href="/projects/">
+  <main id="main-content" class="container bs-main">
+    <header class="bs-header">
+      <div class="bs-header__text">
+        <h1 class="bs-title">Group Bill Splitter</h1>
+        <p class="bs-sub">Itemized splits with custom shares, tax &amp; tip rules, and penny-perfect rounding.</p>
+      </div>
+      <div class="bs-header__actions">
+        <button type="button" id="bs-save-history-btn" class="btn btn--ghost">Save to history</button>
+        <button type="button" id="bs-new-bill-btn" class="btn btn--ghost btn--danger-hover">New bill</button>
+      </div>
+    </header>
+
+    <div class="bs-layout">
+      <!-- Left column: Bill editor -->
+      <div class="bs-editor">
+        <!-- Bill details & Diners -->
+        <section class="panel bs-section" aria-labelledby="bs-diners-heading">
+          <div class="bs-section__head">
+            <h2 id="bs-diners-heading" class="section-title">Bill &amp; Diners</h2>
+            <span id="bs-diner-count" class="count-pill mono">0</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="bs-bill-title">Bill name (optional)</label>
+            <input id="bs-bill-title" class="input" type="text" placeholder="e.g. Friday tacos" maxlength="80">
+          </div>
+
+          <form id="bs-add-diner-form" class="inline-add">
+            <label class="sr-only" for="bs-diner-name-input">Add diner name</label>
+            <input id="bs-diner-name-input" class="input" type="text" placeholder="Add diner (e.g. Sam)" maxlength="40">
+            <button type="submit" class="btn btn--primary">Add</button>
+          </form>
+
+          <div id="bs-diners-list" class="diners-list"></div>
+          <p id="bs-diners-empty" class="muted-note" hidden>Add at least one diner to start splitting items.</p>
+        </section>
+
+        <!-- Itemized charges -->
+        <section class="panel bs-section" aria-labelledby="bs-items-heading">
+          <div class="bs-section__head">
+            <h2 id="bs-items-heading" class="section-title">Items <span id="bs-item-count" class="count-pill mono">0</span></h2>
+            <button type="button" id="bs-add-item-btn" class="btn btn--primary btn--sm">+ Add item</button>
+          </div>
+
+          <div id="bs-items-list" class="items-list"></div>
+          <p id="bs-items-empty" class="muted-note" hidden>No items yet. Tap &ldquo;Add item&rdquo; to enter dishes, drinks, or shared plates.</p>
+        </section>
+
+        <!-- Tax, Tip & Distribution -->
+        <section class="panel bs-section" aria-labelledby="bs-extras-heading">
+          <h2 id="bs-extras-heading" class="section-title">Tax, Tip &amp; Split Rules</h2>
+
+          <div class="extras-grid">
+            <div class="field">
+              <label class="field-label" for="bs-tax-value">Tax</label>
+              <div class="mode-input">
+                <input id="bs-tax-value" class="input mono" type="number" step="any" min="0" inputmode="decimal" placeholder="0">
+                <div class="seg-toggle" role="group" aria-label="Tax input mode">
+                  <button type="button" class="seg-btn" data-tax-mode="pct" aria-pressed="true">%</button>
+                  <button type="button" class="seg-btn" data-tax-mode="flat" aria-pressed="false">$</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="bs-tip-value">Tip</label>
+              <div class="mode-input">
+                <input id="bs-tip-value" class="input mono" type="number" step="any" min="0" inputmode="decimal" placeholder="0">
+                <div class="seg-toggle" role="group" aria-label="Tip input mode">
+                  <button type="button" class="seg-btn" data-tip-mode="pct" aria-pressed="true">%</button>
+                  <button type="button" class="seg-btn" data-tip-mode="flat" aria-pressed="false">$</button>
+                </div>
+              </div>
+              <div class="preset-row" id="bs-tip-presets" aria-label="Quick tip percentages">
+                <button type="button" class="preset-chip" data-tip-preset="15">15%</button>
+                <button type="button" class="preset-chip" data-tip-preset="18">18%</button>
+                <button type="button" class="preset-chip" data-tip-preset="20">20%</button>
+                <button type="button" class="preset-chip" data-tip-preset="22">22%</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rules-row">
+            <div class="field">
+              <span class="field-label">Tip basis</span>
+              <div class="seg-toggle seg-toggle--wide" role="group" aria-label="Calculate tip pre-tax or post-tax">
+                <button type="button" class="seg-btn" data-tip-basis="pre" aria-pressed="true">Pre-tax</button>
+                <button type="button" class="seg-btn" data-tip-basis="post" aria-pressed="false">Post-tax</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Tax &amp; tip split</span>
+              <div class="seg-toggle seg-toggle--wide" role="group" aria-label="Tax and tip distribution">
+                <button type="button" class="seg-btn" data-dist-mode="proportional" aria-pressed="true">Proportional</button>
+                <button type="button" class="seg-btn" data-dist-mode="even" aria-pressed="false">Even</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="bs-payer-select">Who paid?</label>
+              <select id="bs-payer-select" class="input select-input">
+                <option value="">No one selected</option>
+              </select>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right column: Live Summary -->
+      <aside class="bs-summary-col" aria-label="Split summary">
+        <section class="panel bs-summary">
+          <div class="bs-summary__head">
+            <h2 class="section-title">Summary</h2>
+            <button type="button" id="bs-copy-btn" class="btn btn--primary btn--sm">
+              <span id="bs-copy-label">Copy summary</span>
+            </button>
+          </div>
+
+          <div id="bs-unassigned-alert" class="alert alert--warn" hidden></div>
+
+          <dl class="totals-list">
+            <div class="totals-row">
+              <dt>Subtotal</dt>
+              <dd id="bs-sum-subtotal" class="mono">$0.00</dd>
+            </div>
+            <div class="totals-row">
+              <dt>Tax</dt>
+              <dd id="bs-sum-tax" class="mono">$0.00</dd>
+            </div>
+            <div class="totals-row">
+              <dt>Tip</dt>
+              <dd id="bs-sum-tip" class="mono">$0.00</dd>
+            </div>
+            <div class="totals-row totals-row--grand">
+              <dt>Grand total</dt>
+              <dd id="bs-sum-total" class="mono">$0.00</dd>
+            </div>
+          </dl>
+
+          <p id="bs-rounding-note" class="rounding-note mono" hidden></p>
+
+          <div id="bs-shares-list" class="shares-list"></div>
+
+          <div id="bs-settlement-box" class="settlement-box" hidden>
+            <h3 class="settlement-box__title">Settlements</h3>
+            <ul id="bs-settlement-list" class="settlement-list"></ul>
+          </div>
+
+          <div class="checksum-bar mono" id="bs-checksum" aria-live="polite"></div>
+        </section>
+
+        <section class="panel bs-history" aria-labelledby="bs-history-heading">
+          <div class="bs-section__head">
+            <h2 id="bs-history-heading" class="section-title">Saved history</h2>
+            <span id="bs-history-count" class="count-pill mono">0</span>
+          </div>
+          <div id="bs-history-list" class="history-list"></div>
+          <p id="bs-history-empty" class="muted-note">No saved bills yet. Tap &ldquo;Save to history&rdquo; to keep a snapshot locally.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+  <script src="/projects/bill-splitter/app.js" defer></script>
+</body>
+</html>

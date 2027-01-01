@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Cleaner &amp; Batch Stripper — terribleateverything</title>
+  <meta name="description" content="Strip tracking parameters, unwrap redirect links safely, inspect diffs, and manage custom keep/strip rules 100% locally in your browser.">
+  <meta name="theme-color" content="#0c0918">
+  <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
+  <script src="/shared/theme-boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="/projects/url-cleaner/style.css">
+</head>
+<body data-page="tool" data-title="URL Cleaner" data-crumb="URL Cleaner" data-parent="Projects" data-parent-href="/projects/">
+  <main id="main-content" class="container uc-main">
+    <header class="uc-header">
+      <div class="uc-header__text">
+        <h1 class="uc-title">URL Cleaner</h1>
+        <p class="uc-sub">Strip tracking parameters, unwrap safe redirects, and restore anything a site actually needs. 100% client-side.</p>
+      </div>
+      <div class="seg-toggle" role="tablist" aria-label="Cleaner mode">
+        <button type="button" id="uc-tab-single" class="seg-btn" role="tab" aria-selected="true" aria-controls="uc-panel-single">Single URL</button>
+        <button type="button" id="uc-tab-batch" class="seg-btn" role="tab" aria-selected="false" aria-controls="uc-panel-batch">Batch mode</button>
+      </div>
+    </header>
+
+    <p class="privacy-note">
+      <strong>Local-only note:</strong> Server-side shorteners (like <code>bit.ly</code>, <code>t.co</code>, or <code>tinyurl.com</code>) are intentionally <strong>not</strong> expanded offline so no URLs ever leave your browser.
+    </p>
+
+    <!-- Single URL Mode -->
+    <section id="uc-panel-single" class="panel uc-section" role="tabpanel" aria-labelledby="uc-tab-single">
+      <div class="uc-input-head">
+        <label class="field-label" for="uc-single-input">Paste URL to clean</label>
+        <div class="uc-quick-links">
+          <button type="button" id="uc-sample-single" class="mini-btn">Load sample</button>
+          <button type="button" id="uc-clear-single" class="mini-btn">Clear</button>
+        </div>
+      </div>
+      <textarea id="uc-single-input" class="input mono uc-textarea" rows="3" placeholder="https://example.com/article?utm_source=newsletter&amp;fbclid=IwAR...&amp;id=42" spellcheck="false"></textarea>
+
+      <div id="uc-single-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+      <div id="uc-single-result" class="uc-result" hidden>
+        <div class="uc-result__head">
+          <span class="field-label">Clean URL</span>
+          <div id="uc-result-badges" class="uc-badges"></div>
+        </div>
+
+        <div id="uc-clean-output" class="clean-url-box mono" tabindex="0"></div>
+
+        <div class="uc-actions">
+          <button type="button" id="uc-copy-btn" class="btn btn--primary">
+            <span id="uc-copy-label">Copy clean URL</span>
+          </button>
+          <a id="uc-open-link" class="btn btn--ghost" href="about:blank" target="_blank" rel="noopener noreferrer" hidden>Open clean link &nearr;</a>
+          <button type="button" id="uc-share-btn" class="btn btn--ghost" hidden>Share</button>
+          <button type="button" id="uc-md-toggle" class="btn btn--ghost">Copy Markdown</button>
+        </div>
+
+        <!-- Optional unwrap toggle -->
+        <div id="uc-unwrap-bar" class="unwrap-bar" hidden>
+          <span id="uc-unwrap-desc" class="unwrap-bar__text"></span>
+          <button type="button" id="uc-unwrap-toggle" class="mini-btn"></button>
+        </div>
+
+        <!-- Markdown link builder -->
+        <div class="md-row">
+          <div class="field">
+            <label class="field-label" for="uc-md-title">Markdown link title</label>
+            <input id="uc-md-title" class="input" type="text" placeholder="Optional link text (defaults to host)">
+          </div>
+          <div class="field">
+            <label class="field-label" for="uc-md-preview">Preview</label>
+            <input id="uc-md-preview" class="input mono" type="text" readonly>
+          </div>
+        </div>
+
+        <!-- Visual parameter diff -->
+        <div id="uc-diff-box" class="diff-box">
+          <div class="diff-group">
+            <div class="diff-group__head">
+              <span class="field-label">Removed parameters</span>
+              <span class="diff-hint">Tap any pill to restore it</span>
+            </div>
+            <div id="uc-removed-pills" class="pill-list"></div>
+          </div>
+
+          <div class="diff-group">
+            <div class="diff-group__head">
+              <span class="field-label">Kept parameters</span>
+            </div>
+            <div id="uc-kept-pills" class="pill-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Batch Mode -->
+    <section id="uc-panel-batch" class="panel uc-section" role="tabpanel" aria-labelledby="uc-tab-batch" hidden>
+      <div class="uc-input-head">
+        <label class="field-label" for="uc-batch-input">Paste URLs (one per line)</label>
+        <div class="uc-quick-links">
+          <button type="button" id="uc-sample-batch" class="mini-btn">Load sample</button>
+          <button type="button" id="uc-clear-batch" class="mini-btn">Clear</button>
+        </div>
+      </div>
+      <textarea id="uc-batch-input" class="input mono uc-textarea uc-textarea--batch" rows="6" placeholder="https://example.com/?utm_source=x&#10;https://shop.test/item?id=9&amp;gclid=123&#10;javascript:alert(1)" spellcheck="false"></textarea>
+
+      <div class="uc-batch-bar">
+        <span id="uc-batch-stats" class="muted-mono" aria-live="polite">0 URLs</span>
+        <div class="uc-actions">
+          <button type="button" id="uc-batch-copy-btn" class="btn btn--primary btn--sm" disabled>
+            <span id="uc-batch-copy-label">Copy clean lines</span>
+          </button>
+          <button type="button" id="uc-batch-md-btn" class="btn btn--ghost btn--sm" disabled>Copy as Markdown list</button>
+        </div>
+      </div>
+
+      <div id="uc-batch-results" class="batch-list"></div>
+    </section>
+
+    <!-- Custom Rules -->
+    <section class="panel uc-section" aria-labelledby="uc-rules-heading">
+      <div class="uc-rules-head">
+        <div>
+          <h2 id="uc-rules-heading" class="section-title">Custom Strip / Keep Rules</h2>
+          <p class="rules-sub">Saved locally. Supports exact names (e.g. <code>ref</code>) or prefix wildcards (e.g. <code>promo_*</code>). Keep overrides Strip.</p>
+        </div>
+        <button type="button" id="uc-reset-rules-btn" class="mini-btn">Reset defaults</button>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-col">
+          <h3 class="rule-col__title">Always strip</h3>
+          <form id="uc-add-strip-form" class="inline-add">
+            <label class="sr-only" for="uc-strip-input">Add parameter to strip</label>
+            <input id="uc-strip-input" class="input mono" type="text" placeholder="e.g. promo_*" spellcheck="false">
+            <button type="submit" class="btn btn--ghost btn--sm">Add</button>
+          </form>
+          <div id="uc-strip-list" class="rule-pills"></div>
+          <p id="uc-strip-empty" class="muted-note">No custom strip rules yet.</p>
+        </div>
+
+        <div class="rule-col">
+          <h3 class="rule-col__title">Always keep</h3>
+          <form id="uc-add-keep-form" class="inline-add">
+            <label class="sr-only" for="uc-keep-input">Add parameter to keep</label>
+            <input id="uc-keep-input" class="input mono" type="text" placeholder="e.g. ref" spellcheck="false">
+            <button type="submit" class="btn btn--ghost btn--sm">Add</button>
+          </form>
+          <div id="uc-keep-list" class="rule-pills"></div>
+          <p id="uc-keep-empty" class="muted-note">No custom keep rules yet.</p>
+        </div>
+      </div>
+
+      <details class="builtin-details">
+        <summary>View built-in tracking parameter list</summary>
+        <p id="uc-builtin-summary" class="builtin-list mono"></p>
+      </details>
+    </section>
+  </main>
+
+  <script src="/shared/bg-canvas.js" defer></script>
+  <script src="/shared/site-shell.js" defer></script>
+  <script src="/projects/url-cleaner/app.js" defer></script>
+</body>
+</html>
